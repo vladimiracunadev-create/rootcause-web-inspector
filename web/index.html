@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>RootCause Web Inspector — panel local</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+  <!-- ══════════════════════════  BARRA LATERAL  ═══════════════════════════ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+        <circle cx="11" cy="11" r="10" stroke="#1f6feb" stroke-width="1.5" />
+        <circle cx="11" cy="11" r="5" stroke="#1f6feb" stroke-width="1.5" />
+        <circle cx="11" cy="11" r="1.5" fill="#1f6feb" />
+      </svg>
+      <span class="brand-name">RootCause
+        <span class="brand-edition">Web Inspector</span>
+      </span>
+    </div>
+
+    <nav class="nav" id="nav" aria-label="Secciones del panel">
+      <button class="nav-item" data-panel="resumen" aria-current="page"><span class="nav-icon">🚦</span> Resumen</button>
+      <button class="nav-item" data-panel="cookies"><span class="nav-icon">🍪</span> Cookies <span class="nav-count" data-count="cookies">—</span></button>
+      <button class="nav-item" data-panel="correo"><span class="nav-icon">📧</span> Correo <span class="nav-count" data-count="mailSessions">—</span></button>
+      <button class="nav-item" data-panel="extensiones"><span class="nav-icon">🧩</span> Extensiones <span class="nav-count" data-count="extensions">—</span></button>
+      <button class="nav-item" data-panel="descargas"><span class="nav-icon">⬇️</span> Descargas <span class="nav-count" data-count="downloads">—</span></button>
+      <button class="nav-item" data-panel="permisos"><span class="nav-icon">🎛️</span> Permisos <span class="nav-count" data-count="sitePermissions">—</span></button>
+      <button class="nav-item" data-panel="almacenamiento"><span class="nav-icon">🗃️</span> Almacenamiento <span class="nav-count" data-count="storage">—</span></button>
+      <button class="nav-item" data-panel="navegador"><span class="nav-icon">🌐</span> Navegador</button>
+      <button class="nav-item" data-panel="historial"><span class="nav-icon">📜</span> Historial</button>
+      <button class="nav-item" data-panel="configuracion"><span class="nav-icon">⚙️</span> Configuración</button>
+      <button class="nav-item" data-panel="acerca"><span class="nav-icon">ℹ️</span> Acerca</button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <p id="foot-version">v0.1.0</p>
+      <p>Solo 127.0.0.1 · sin telemetría</p>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════  CONTENIDO  ══════════════════════════════ -->
+  <div class="main">
+
+    <header class="topbar">
+      <div>
+        <h1 id="panel-title">Resumen</h1>
+        <div class="topbar-meta" id="captured-at">Sin captura</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" id="btn-theme" title="Alternar tema claro / oscuro">🌗 Tema</button>
+        <button class="btn" id="btn-demo" title="Cargar el snapshot de demostración">🎬 Demo</button>
+        <button class="btn" id="btn-export" title="Descargar el informe forense JSON">📤 Exportar</button>
+        <button class="btn btn-primary" id="btn-refresh">↻ Actualizar</button>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <div class="demo-banner" id="demo-banner" hidden>
+        <span>🎬</span>
+        <span><strong>Datos de demostración.</strong> Esto no es tu navegador: es un snapshot de ejemplo para que
+          el panel se pueda evaluar sin instalar nada. Instala la extensión colectora para ver tu estado real
+          (<code>docs/INSTALACION_EXTENSION.md</code>).</span>
+      </div>
+
+      <!-- ── Resumen ──────────────────────────────────────────────────────── -->
+      <section class="panel" id="panel-resumen">
+        <div class="verdict-card" id="verdict-card" data-verdict="normal">
+          <span class="verdict-light" id="verdict-light">🟢</span>
+          <div class="verdict-text">
+            <h2 id="verdict-title">Sin captura</h2>
+            <p id="verdict-sub">Arranca la extensión colectora o carga la demo.</p>
+          </div>
+          <div class="verdict-stats">
+            <div>
+              <div class="stat-value" id="stat-score">0</div>
+              <div class="stat-label">Puntaje</div>
+            </div>
+            <div>
+              <div class="stat-value" id="stat-findings">0</div>
+              <div class="stat-label">Hallazgos</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-grid" id="metric-grid"></div>
+
+        <h2 class="section-title">Hallazgos</h2>
+        <p class="section-sub">Cada hallazgo lleva severidad, la evidencia concreta que lo sostiene y qué hacer.</p>
+        <div id="findings-list"></div>
+      </section>
+
+      <!-- ── Cookies ──────────────────────────────────────────────────────── -->
+      <section class="panel" id="panel-cookies" hidden>
+        <h2 class="section-title">🍪 Cookies</h2>
+        <p class="section-sub">Todo lo que los sitios guardaron para reconocerte. <code>Secure</code> exige HTTPS,
+          <code>HttpOnly</code> impide que un script las lea, y la expiración dice cuánto te recuerdan.</p>
+        <div class="filters">
+          <input type="search" id="cookie-filter" placeholder="Filtrar por dominio o nombre…" />
+          <select id="cookie-view">
+            <option value="all">Todas</option>
+            <option value="tracker">Solo rastreadores</option>
+            <option value="insecure">Solo inseguras</option>
+            <option value="longlived">Solo longevas</option>
+          </select>
+          <span class="topbar-meta" id="cookie-count"></span>
+        </div>
+        <div class="table-wrap" id="cookies-table"></div>
+      </section>
+
+      <!-- ── Correo ───────────────────────────────────────────────────────── -->
+      <section class="panel" id="panel-correo" hidden>
+        <h2 class="section-title">📧 Sesiones de correo</h2>
+        <p class="section-sub">RootCause detecta que existe una sesión viva por sus cookies. <strong>No lee tu
+            correo</strong>, no ve remitentes ni mensajes: solo la superficie de sesión.</p>
+        <div class="table-wrap" id="mail-table"></div>
+      </section>
+
+      <!-- ── Extensiones ──────────────────────────────────────────────────── -->
+      <section class="panel" id="panel-extensiones" hidden>
+        <h2 class="section-title">🧩 Extensiones instaladas</h2>
+        <p class="section-sub">El puntaje mide <strong>capacidad concedida</strong>, no comportamiento observado: qué
+          podría hacer esta extensión si quisiera o si la comprometieran.</p>
+        <div class="table-wrap" id="extensions-table"></div>
+      </section>
+
+      <!-- ── Descargas ────────────────────────────────────────────────────── -->
+      <section class="panel" id="panel-descargas" hidden>
+        <h2 class="section-title">⬇️ Descargas</h2>
+        <p class="section-sub">Lo que entró a tu equipo desde el navegador. Los ejecutables y las descargas por HTTP
+          van marcados.</p>
+        <div class="table-wrap" id="downloads-table"></div>
+      </section>
+
+      <!-- ── Permisos ─────────────────────────────────────────────────────── -->
+      <section class="panel" id="panel-permisos" hidden>
+        <h2 class="section-title">🎛️ Permisos de sitio</h2>
+        <p class="section-sub">Cámara, micrófono, ubicación y notificaciones concedidos de forma permanente a páginas
+          web.</p>
+        <div class="table-wrap" id="permissions-table"></div>
+      </section>
+
+      <!-- ── Almacenamiento ───────────────────────────────────────────────── -->
+      <section class="panel" id="panel-almacenamiento" hidden>
+        <h2 class="section-title">🗃️ Almacenamiento por origen</h2>
+        <p class="section-sub">Cuánto guarda cada sitio en tu disco. Borrar los datos de un origen también cierra la
+          sesión en él.</p>
+        <div class="table-wrap" id="storage-table"></div>
+      </section>
+
+      <!-- ── Navegador ────────────────────────────────────────────────────── -->
+      <section class="panel" id="panel-navegador" hidden>
+        <h2 class="section-title">🌐 Variables del navegador</h2>
+        <p class="section-sub">La configuración del propio navegador y qué superficies se pudieron leer en esta
+          captura.</p>
+        <div class="table-wrap" id="browser-table"></div>
+        <h3 class="section-title">Cobertura de la captura</h3>
+        <p class="section-sub">Un verde con superficies faltantes es un verde <strong>parcial</strong>. Aquí se ve
+          cuál falta y por qué.</p>
+        <div class="table-wrap" id="coverage-table"></div>
+      </section>
+
+      <!-- ── Historial ────────────────────────────────────────────────────── -->
+      <section class="panel" id="panel-historial" hidden>
+        <h2 class="section-title">📜 Historial local</h2>
+        <p class="section-sub">Capturas guardadas en tu equipo (JSON Lines). Sirven para ver cómo evoluciona el estado,
+          no para acumular cada cookie que tuviste.</p>
+        <div class="filters">
+          <button class="btn btn-danger" id="btn-clear-history">🗑 Borrar historial</button>
+          <span class="topbar-meta" id="history-count"></span>
+        </div>
+        <div class="table-wrap" id="history-table"></div>
+      </section>
+
+      <!-- ── Configuración ────────────────────────────────────────────────── -->
+      <section class="panel" id="panel-configuracion" hidden>
+        <h2 class="section-title">⚙️ Umbrales de detección</h2>
+        <p class="section-sub">Cada número decide una severidad. Están aquí para que puedas ver —y cambiar— contra qué
+          se te está evaluando.</p>
+        <div class="config-grid" id="config-grid"></div>
+        <div class="filters">
+          <button class="btn btn-primary" id="btn-save-config">💾 Guardar y reevaluar</button>
+          <button class="btn" id="btn-reset-config">↺ Restaurar valores por defecto</button>
+        </div>
+      </section>
+
+      <!-- ── Acerca ───────────────────────────────────────────────────────── -->
+      <section class="panel prose" id="panel-acerca" hidden>
+        <h2 class="section-title">ℹ️ Acerca de RootCause Web Inspector</h2>
+        <p><strong>Sensor forense de la superficie del navegador.</strong> Toda distorsión anómala de lo que el
+          navegador guarda, deja entrar o deja salir puede ser el primer indicio de que algo está ocurriendo.</p>
+
+        <h3>Qué NO es</h3>
+        <p>No es antivirus ni EDR. No elimina nada, no bloquea nada y no lee el contenido de tu correo ni de tus
+          páginas. Es el indicio temprano que te dice <strong>dónde mirar</strong>.</p>
+
+        <h3>Garantías verificables</h3>
+        <ul>
+          <li>El panel escucha <strong>solo en 127.0.0.1</strong> y valida la cabecera <code>Host</code> (defensa
+            contra DNS rebinding).</li>
+          <li>La API solo acepta el propio panel y la extensión colectora: ninguna página web puede leer tu evidencia.
+          </li>
+          <li><strong>Cero peticiones salientes</strong>, verificado en cada build de CI por
+            <code>scripts/check-local-only.mjs</code>.</li>
+          <li><strong>Cero dependencias</strong> de runtime y de desarrollo: lo que no se instala no se puede
+            comprometer.</li>
+          <li>La evidencia vive en tu carpeta de usuario, fuera del repositorio.</li>
+        </ul>
+
+        <h3>Familia RootCause</h3>
+        <ul>
+          <li><a href="https://github.com/vladimiracunadev-create/rootcause-windows-inspector">RootCause Windows
+              Inspector</a> — Rust, forense de sistema</li>
+          <li><a href="https://github.com/vladimiracunadev-create/rootcause-mobile-inspector">RootCause Mobile
+              Inspector</a> — Flutter, Android e iOS</li>
+          <li><a href="https://github.com/vladimiracunadev-create/rootcause-web-inspector">RootCause Web Inspector</a>
+            — esta edición</li>
+        </ul>
+
+        <p class="topbar-meta">Vladimir Acuña · Apache 2.0 · <span id="about-version">v0.1.0</span></p>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>

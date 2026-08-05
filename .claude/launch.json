@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "rootcause-web-panel",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["server/cli.js", "--port", "7317"],
+      "port": 7317,
+      "url": "http://127.0.0.1:7317"
+    }
+  ]
+}

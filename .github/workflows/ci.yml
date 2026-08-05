@@ -1,0 +1,145 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# CI — RootCause Web Inspector
+#
+# Valida en cada push/PR a main:
+#   1. quality    → sintaxis, tests y humo del CLI en Node 20, 22 y 24
+#   2. local-only → el claim central: cero dependencias, cero red saliente
+#   3. extension  → empaqueta la extension MV3 como artefacto verificable
+#
+# Robustez:
+#   - Actions oficiales pinneadas a commit SHA (no a tags moviles).
+#   - permissions minimos, concurrency con cancelacion, timeouts explicitos.
+#   - `npm ci` NO se usa: este repositorio tiene cero dependencias a proposito,
+#     asi que no hay lockfile que instalar y CI no toca la red de npm.
+# ─────────────────────────────────────────────────────────────────────────────
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Sintaxis y tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # 20 es el minimo que declara package.json; 24 es el actual. Si algo
+        # solo funciona en el Node del desarrollador, aqui se ve.
+        node: ["20", "22", "24"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+
+      - name: Node ${{ matrix.node }}
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Sintaxis, JSON y restos de depuracion
+        run: node scripts/check-syntax.mjs
+
+      - name: Tests
+        run: node --test
+
+      - name: Humo — evaluar el snapshot de demostracion
+        run: node server/cli.js --check
+
+      - name: Humo — el panel arranca y responde en loopback
+        run: |
+          node server/cli.js --port 7399 &
+          SERVER_PID=$!
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:7399/api/health > /dev/null; then break; fi
+            sleep 0.5
+          done
+          curl -sf http://127.0.0.1:7399/api/health | tee /dev/stderr | grep -q rootcause-web-inspector
+          curl -sf http://127.0.0.1:7399/ | grep -q "RootCause Web Inspector"
+          kill $SERVER_PID
+
+  local-only:
+    name: Solo local — cero dependencias, cero red saliente
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+
+      - name: Node LTS
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+
+      # El claim del producto deja de ser una promesa del README: si alguien
+      # introduce una dependencia, un fetch remoto, un CDN en el HTML o abre la
+      # CSP de la extension, este paso tumba el build.
+      - name: Verificar el claim "solo local"
+        run: node scripts/check-local-only.mjs
+
+      # Segunda red de seguridad, independiente del script: si existiera un
+      # node_modules real, `npm ls` lo delataria.
+      - name: Verificar que no hay arbol de dependencias
+        run: |
+          test ! -f package-lock.json || (echo "package-lock.json no deberia existir" && exit 1)
+          npm ls --all --json | node -e "
+            let raw = '';
+            process.stdin.on('data', (c) => { raw += c; });
+            process.stdin.on('end', () => {
+              const deps = JSON.parse(raw).dependencies ?? {};
+              if (Object.keys(deps).length > 0) {
+                console.error('Dependencias instaladas:', Object.keys(deps).join(', '));
+                process.exit(1);
+              }
+              process.stderr.write('  arbol de dependencias vacio\n');
+            });
+          "
+
+  extension:
+    name: Empaquetar extension MV3
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+
+      - name: Node LTS
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+
+      # Los iconos se versionan pero se GENERAN desde codigo. Si el generador y
+      # los PNG del repositorio dejaran de coincidir, esto lo detecta antes de
+      # que nadie publique un binario que nadie sabe de donde salio.
+      - name: Los iconos versionados coinciden con su generador
+        run: |
+          node scripts/make-icons.mjs
+          git diff --exit-code -- extension/icons
+
+      - name: Empaquetar
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p dist
+          cd extension
+          zip -r "../dist/rootcause-web-extension-${VERSION}.zip" . -x '*.DS_Store'
+          cd ..
+          sha256sum dist/*.zip
+
+      - name: Publicar artefacto de CI
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rootcause-web-extension-ci
+          path: dist/*.zip
+          retention-days: 7
+          if-no-files-found: error

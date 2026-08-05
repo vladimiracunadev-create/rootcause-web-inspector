@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>RootCause Web Inspector</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+
+<body>
+  <header class="head">
+    <svg width="20" height="20" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <circle cx="11" cy="11" r="10" stroke="#1f6feb" stroke-width="1.5" />
+      <circle cx="11" cy="11" r="5" stroke="#1f6feb" stroke-width="1.5" />
+      <circle cx="11" cy="11" r="1.5" fill="#3fb950" />
+    </svg>
+    <span>RootCause <b>Web</b></span>
+  </header>
+
+  <section class="verdict" id="verdict">
+    <span class="light" id="light">⚪</span>
+    <div>
+      <div class="title" id="title">Sin captura</div>
+      <div class="sub" id="sub">Pulsa capturar para enviar el estado al panel local.</div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="btn primary" id="btn-capture">↻ Capturar ahora</button>
+    <button class="btn" id="btn-panel">Abrir panel</button>
+  </div>
+
+  <section class="settings">
+    <label for="port">Puerto del panel local</label>
+    <input type="number" id="port" min="1" max="65535" />
+
+    <label class="check">
+      <input type="checkbox" id="auto" />
+      Captura automática
+    </label>
+
+    <label for="interval">Intervalo (minutos)</label>
+    <input type="number" id="interval" min="1" max="1440" />
+  </section>
+
+  <footer class="foot">
+    <p id="status">—</p>
+    <p class="mini">Solo envía a 127.0.0.1. Nunca a internet.</p>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+
+</html>

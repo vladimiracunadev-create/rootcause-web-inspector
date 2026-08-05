@@ -1,0 +1,11 @@
+{
+  // Estilo de la casa RootCause (igual que las ediciones Windows y Mobile):
+  // tablas compactas |---|---| y parrafos sin corte duro a 80 columnas.
+  "config": {
+    "MD013": false,
+    "MD033": false,
+    "MD041": false,
+    "MD060": false
+  },
+  "ignores": ["node_modules/**", "dist/**"]
+}

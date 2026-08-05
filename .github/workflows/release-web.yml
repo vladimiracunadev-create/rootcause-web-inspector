@@ -1,0 +1,111 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Release — RootCause Web Inspector
+#
+# Se dispara con un tag `v*` (p. ej. v0.1.0) y publica un GitHub Release con:
+#   - rootcause-web-extension-<version>.zip   extension MV3 lista para cargar
+#   - rootcause-web-panel-<version>.zip       panel local (Node, cero deps)
+#   - SHA256SUMS.txt                          integridad
+#
+# Los tests y las dos puertas de calidad corren ANTES de empaquetar: un tag no
+# puede publicar un artefacto que no paso el claim "solo local".
+# ─────────────────────────────────────────────────────────────────────────────
+name: Release Web
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Empaquetar y publicar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+
+      - name: Node LTS
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+
+      # ── puertas de calidad como requisito del release ──────────────────────
+      - name: Sintaxis y estilo
+        run: node scripts/check-syntax.mjs
+
+      - name: Claim "solo local"
+        run: node scripts/check-local-only.mjs
+
+      - name: Tests
+        run: node --test
+
+      - name: Coherencia de version (tag vs package.json vs manifest)
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PKG=$(node -p "require('./package.json').version")
+          EXT=$(node -p "require('./extension/manifest.json').version")
+          echo "tag=$TAG package.json=$PKG manifest=$EXT"
+          test "$TAG" = "$PKG" || (echo "El tag no coincide con package.json" && exit 1)
+          test "$TAG" = "$EXT" || (echo "El tag no coincide con extension/manifest.json" && exit 1)
+          echo "RELEASE_VERSION=$TAG" >> "$GITHUB_ENV"
+
+      - name: Empaquetar
+        run: |
+          mkdir -p dist
+          node scripts/make-icons.mjs
+          git diff --exit-code -- extension/icons
+
+          cd extension
+          zip -r "../dist/rootcause-web-extension-${RELEASE_VERSION}.zip" . -x '*.DS_Store'
+          cd ..
+
+          zip -r "dist/rootcause-web-panel-${RELEASE_VERSION}.zip" \
+            core server web scripts package.json README.md LICENSE SECURITY.md \
+            -x '*.DS_Store'
+
+          cd dist
+          sha256sum ./*.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          ls -lh
+
+      - name: Crear GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "## RootCause Web Inspector v${RELEASE_VERSION}"
+            echo ""
+            echo "Sensor forense de la superficie del navegador: cookies, sesiones de correo,"
+            echo "extensiones, descargas, permisos de sitio y variables del navegador."
+            echo ""
+            echo "### Artefactos"
+            echo ""
+            echo "| Archivo | Para que sirve |"
+            echo "|---|---|"
+            echo "| \`rootcause-web-extension-${RELEASE_VERSION}.zip\` | Extension MV3 — descomprimir y cargar sin empaquetar en \`chrome://extensions\` |"
+            echo "| \`rootcause-web-panel-${RELEASE_VERSION}.zip\` | Panel local — \`node server/cli.js\` (Node >= 20, cero dependencias) |"
+            echo "| \`SHA256SUMS.txt\` | Hashes de integridad |"
+            echo ""
+            echo "### Puesta en marcha"
+            echo ""
+            echo "1. Descomprime el panel y arrancalo: \`node server/cli.js --open\`"
+            echo "2. Abre <http://127.0.0.1:7317> — arranca con datos de demostracion marcados como tales."
+            echo "3. Carga la extension y pulsa **Capturar ahora** para ver tu estado real."
+            echo ""
+            echo "Guia completa → [docs/INSTALACION_EXTENSION.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/INSTALACION_EXTENSION.md)"
+            echo ""
+            echo "**Garantia verificable:** cero dependencias y cero red saliente, comprobado en este mismo build por \`scripts/check-local-only.mjs\`."
+          } > release-notes.md
+
+          gh release create "$GITHUB_REF_NAME" \
+            --title "RootCause Web Inspector v${RELEASE_VERSION}" \
+            --notes-file release-notes.md \
+            dist/*

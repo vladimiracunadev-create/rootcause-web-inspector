@@ -1,0 +1,39 @@
+{
+  "name": "rootcause-web-inspector",
+  "version": "0.1.0",
+  "description": "Sensor forense de la superficie del navegador: cookies, sesiones de correo, extensiones, descargas, permisos de sitio y variables del navegador. Panel local en 127.0.0.1, cero telemetria.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "author": "Vladimir Acuna <@vladimiracunadev-create>",
+  "homepage": "https://vladimiracunadev-create.github.io/rootcause-web-inspector/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vladimiracunadev-create/rootcause-web-inspector.git"
+  },
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "main": "server/server.js",
+  "bin": {
+    "rootcause-web": "server/cli.js"
+  },
+  "scripts": {
+    "start": "node server/cli.js",
+    "dev": "node server/cli.js --open",
+    "test": "node --test",
+    "check": "node scripts/check-syntax.mjs",
+    "check:local-only": "node scripts/check-local-only.mjs",
+    "ci": "npm run check && npm run check:local-only && npm test"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "keywords": [
+    "security",
+    "forensics",
+    "browser",
+    "cookies",
+    "privacy",
+    "rootcause"
+  ]
+}

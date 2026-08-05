@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="RootCause Web Inspector — sensor forense de la superficie del navegador: cookies, sesiones de correo, extensiones, descargas y permisos de sitio. Panel local en 127.0.0.1, cero dependencias, cero telemetría verificada en CI." />
+  <meta property="og:title" content="RootCause Web Inspector — sensor forense del navegador" />
+  <meta property="og:description"
+    content="El indicio temprano de que algo ocurre en tu navegador. Motor de reglas local, panel en 127.0.0.1, evidencia exportable. Telemetría: cero." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://vladimiracunadev-create.github.io/rootcause-web-inspector/" />
+  <meta property="og:image"
+    content="https://vladimiracunadev-create.github.io/rootcause-web-inspector/assets/icon-128.png" />
+  <title>RootCause Web Inspector</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon-128.png" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+
+<body>
+
+  <!-- ═══════════════════════════════  NAV  ═══════════════════════════════ -->
+  <header class="nav">
+    <div class="nav-inner">
+      <span class="nav-logo">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="10" stroke="#1f6feb" stroke-width="1.5" />
+          <circle cx="11" cy="11" r="5" stroke="#1f6feb" stroke-width="1.5" />
+          <circle cx="11" cy="11" r="1.5" fill="#1f6feb" />
+        </svg>
+        RootCause Web
+      </span>
+      <nav class="nav-links">
+        <a href="#features">Características</a>
+        <a href="#proof">La prueba</a>
+        <a href="#honesty">Honestidad</a>
+        <a href="privacidad.html">Privacidad</a>
+        <a href="#install">Instalación</a>
+        <a href="#family">Familia</a>
+        <a href="https://github.com/vladimiracunadev-create/rootcause-web-inspector" class="btn-nav">Ver en GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════  HERO  ══════════════════════════════ -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="ascii-block">
+        <pre>
+██████╗  ██████╗  ██████╗ ████████╗ ██████╗  █████╗ ██╗   ██╗███████╗███████╗
+██╔══██╗██╔═══██╗██╔═══██╗╚══██╔══╝██╔════╝ ██╔══██╗██║   ██║██╔════╝██╔════╝
+███████╔╝██║   ██║██║   ██║   ██║   ██║      ███████║██║   ██║███████╗█████╗
+██╔══██╗██║   ██║██║   ██║   ██║   ██║      ██╔══██║██║   ██║╚════██║██╔══╝
+██║  ██║╚██████╔╝╚██████╔╝   ██║   ╚██████╗ ██║  ██║╚██████╔╝███████║███████╗
+╚═╝  ╚═╝ ╚═════╝  ╚═════╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚══════╝
+                          W E B   I N S P E C T O R
+</pre>
+      </div>
+
+      <p class="hero-sub">
+        Sensor <strong>forense de la superficie del navegador</strong>.<br />
+        Todo lo que tu navegador guarda, deja entrar y deja salir —cookies, sesiones de correo,<br />
+        extensiones, descargas, permisos— puede ser el <strong>primer indicio de que algo está ocurriendo</strong>.
+      </p>
+
+      <div class="badges">
+        <img src="https://github.com/vladimiracunadev-create/rootcause-web-inspector/actions/workflows/ci.yml/badge.svg" alt="CI" />
+        <img src="https://img.shields.io/badge/node-%E2%89%A5%2020.11-green.svg" alt="Node 20.11+" />
+        <img src="https://img.shields.io/badge/dependencias-0-success.svg" alt="Cero dependencias" />
+        <img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="Apache 2.0" />
+        <img src="https://img.shields.io/badge/versi%C3%B3n-0.1.0-brightgreen.svg" alt="v0.1.0" />
+        <img src="https://img.shields.io/badge/telemetr%C3%ADa-cero-success.svg" alt="Telemetría cero" />
+      </div>
+
+      <div class="hero-cta">
+        <a href="#install" class="btn-primary">⚡ Empezar en 30 segundos</a>
+        <a href="https://github.com/vladimiracunadev-create/rootcause-web-inspector" class="btn-ghost">⌂ Código fuente</a>
+      </div>
+
+      <p class="hero-tagline"><em>Diagnóstico primero. Intervención después.</em></p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════  FEATURES  ══════════════════════════ -->
+  <section id="features" class="section">
+    <div class="container">
+      <h2 class="section-title">⚡ Qué ve, y qué te dice</h2>
+      <p class="section-sub">Once pestañas de diagnóstico, doce familias de regla y un semáforo que siempre explica por
+        qué está en el color en que está.</p>
+
+      <div class="feature-grid">
+
+        <div class="feature-card">
+          <div class="feature-icon">📧</div>
+          <h3>Tu correo, sin leerlo</h3>
+          <p>Detecta las <strong>sesiones de correo vivas</strong> en este navegador por sus cookies. No ve mensajes,
+            ni remitentes, ni tu dirección. Si alguna de esas sesiones tiene cookies sin <code>Secure</code>, el
+            veredicto es <strong>crítico</strong>: el correo es donde llegan los enlaces de recuperación de contraseña
+            de todo lo demás.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🧩</div>
+          <h3>Qué podría hacer cada extensión</h3>
+          <p>Puntaje de riesgo <strong>0-100</strong> por los permisos concedidos. Mide <em>capacidad</em>, no
+            comportamiento: una extensión con acceso a todas tus páginas y sus cookies puede leer la sesión de tu banco
+            aunque nunca lo haga. La pregunta útil no es si confías en ella hoy — es si confiarás en quien la compre
+            mañana.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">⬇️</div>
+          <h3>Lo que entra a tu equipo</h3>
+          <p>Los <strong>ejecutables descargados</strong> por el navegador, con su origen y su fecha. Y los que
+            llegaron por <strong>HTTP sin cifrar</strong>, que cualquiera en la red pudo alterar en tránsito. No dice
+            que sean malware: dice que están ahí y de dónde vinieron.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🍪</div>
+          <h3>Cookies, con sus atributos</h3>
+          <p><code>Secure</code>, <code>HttpOnly</code>, <code>SameSite</code> y caducidad de cada una. Cuántas son de
+            rastreo y cuántas te reconocen desde hace más de un año. <strong>El valor nunca se lee</strong>: el valor
+            de una cookie <em>es</em> la credencial.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🎛️</div>
+          <h3>Quién tiene tu cámara</h3>
+          <p>Los sitios con <strong>cámara, micrófono o ubicación</strong> concedidos de forma permanente — pueden
+            usarlos mientras están abiertos sin volver a preguntar. Y los autorizados a enviarte notificaciones, que
+            parecen del sistema operativo aunque vengan de una página cualquiera.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🔎</div>
+          <h3>Se audita a sí mismo</h3>
+          <p>Si alguna superficie no se pudo leer, el veredicto se marca como <strong>PARCIAL</strong> y la pestaña
+            Navegador dice cuál falta y por qué. <strong>Un diagnóstico incompleto presentado como completo es peor
+            que no diagnosticar.</strong></p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">📤</div>
+          <h3>Evidencia que aguanta</h3>
+          <p>Export JSON forense con <strong>huella SHA-256</strong> del contenido canónico: si alguien edita el
+            archivo, deja de cuadrar. Ids de hallazgo neutrales al idioma, comparables entre equipos y con las
+            ediciones Windows y Mobile.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🎚️</div>
+          <h3>Los umbrales son tuyos</h3>
+          <p>Cada número que decide una severidad está expuesto en el panel, editable. Porque un semáforo que siempre
+            está en rojo no es un semáforo: es ruido. Al guardar, la captura se reevalúa y ves el efecto al momento.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">🗃️</div>
+          <h3>Historial local</h3>
+          <p>Las últimas 500 capturas en tu propio disco, en JSON Lines legible con cualquier editor. Guarda el
+            veredicto y los hallazgos, <strong>nunca las cookies crudas</strong>. Un botón lo borra todo.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════  PROOF  ═════════════════════════════ -->
+  <section id="proof" class="section section-alt">
+    <div class="container">
+      <h2 class="section-title">🔒 «Solo local» es comprobable, no una promesa</h2>
+      <p class="section-sub">El claim central de este producto es que tu evidencia no sale de tu equipo. Un README no
+        garantiza eso. Esto sí:</p>
+
+      <div class="req-grid">
+        <div class="req-card">
+          <h3>1 · El navegador lo impide</h3>
+          <ul>
+            <li>La CSP del manifiesto limita <code>connect-src</code> a <code>127.0.0.1</code> y
+              <code>localhost</code></li>
+            <li>Aunque alguien colara un <code>fetch</code> remoto, el navegador lo bloquearía</li>
+            <li>No depende de que el código sea honesto</li>
+          </ul>
+        </div>
+        <div class="req-card">
+          <h3>2 · CI tumba el build</h3>
+          <ul>
+            <li>Cero dependencias declaradas</li>
+            <li>Ninguna llamada de red fuera de loopback</li>
+            <li>Ningún recurso remoto en el HTML ni el CSS</li>
+            <li>La CSP de la extensión sigue cerrada</li>
+            <li>El servidor no escucha en <code>0.0.0.0</code></li>
+          </ul>
+        </div>
+        <div class="req-card">
+          <h3>3 · Cero dependencias</h3>
+          <ul>
+            <li>Lo que no se instala no se puede comprometer</li>
+            <li>Sin <code>node_modules</code>, sin lockfile</li>
+            <li>Una herramienta que advierte sobre permisos amplios no puede arrastrar 300 paquetes npm</li>
+          </ul>
+        </div>
+        <div class="req-card">
+          <h3>4 · El canal local, cerrado</h3>
+          <ul>
+            <li>Bind exclusivo a <code>127.0.0.1</code></li>
+            <li>Validación de <code>Host</code> — defensa contra DNS rebinding</li>
+            <li>Allowlist de <code>Origin</code>: ninguna web puede leer tu evidencia</li>
+            <li>Las cuatro guardas tienen test</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="install-block">
+        <h3>Córrelo tú mismo</h3>
+        <pre><code><span class="shell">$</span> node scripts/check-local-only.mjs
+
+  ✔ Solo local, comprobado:
+    · cero dependencias declaradas
+    · connect-src de la extensión limitado a: http://127.0.0.1:* http://localhost:*
+    · sin llamadas de red fuera de loopback
+    · sin recursos remotos en el HTML/CSS del panel ni de la extensión
+    · el servidor solo escucha en 127.0.0.1</code></pre>
+        <p class="install-note">Corre en cada push y en cada PR. Si alguien abre esa puerta en el futuro, el build cae
+          antes de fusionarse.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════  INSTALL  ═══════════════════════════ -->
+  <section id="install" class="section">
+    <div class="container">
+      <h2 class="section-title">⚡ Empezar en 30 segundos</h2>
+      <p class="section-sub">Sin <code>npm install</code>, porque no hay nada que instalar.</p>
+
+      <div class="install-tabs">
+        <div class="install-block">
+          <h3>1 · El panel local</h3>
+          <pre><code><span class="shell">$</span> git clone https://github.com/vladimiracunadev-create/rootcause-web-inspector.git
+<span class="shell">$</span> cd rootcause-web-inspector
+<span class="shell">$</span> node server/cli.js --open</code></pre>
+          <p class="install-note">Se abre <code>http://127.0.0.1:7317</code> con un snapshot de demostración marcado
+            como tal — para que puedas evaluar el panel entero antes de instalar nada. Requiere Node ≥ 20.11.</p>
+        </div>
+
+        <div class="install-block">
+          <h3>2 · La extensión colectora</h3>
+          <pre><code>chrome://extensions  →  Modo de desarrollador  →  Cargar descomprimida
+                     →  seleccionar la carpeta  extension/</code></pre>
+          <p class="install-note">Se carga sin empaquetar, que es además la forma de instalarla <strong>pudiendo leer
+              todo el código antes</strong>. Chrome, Edge, Brave, Opera y Vivaldi.</p>
+        </div>
+
+        <div class="install-block">
+          <h3>3 · Primera captura</h3>
+          <pre><code>Icono de RootCause en la barra  →  ↻ Capturar ahora</code></pre>
+          <p class="install-note">El icono se pinta con el semáforo y el panel deja de mostrar el aviso de
+            demostración. A partir de ahí, captura automática cada 30 minutos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════  HONESTY  ═══════════════════════════ -->
+  <section id="honesty" class="section section-alt">
+    <div class="container">
+      <h2 class="section-title">🤝 Lo que NO hace</h2>
+      <p class="section-sub">Un producto de seguridad que no publica sus límites te está pidiendo fe.</p>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🚫</div>
+          <h3>No inspecciona tu tráfico</h3>
+          <p>Una extensión con <code>webRequest</code> vería cada petición y detectaría exfiltración en vivo. <strong>No
+              se hace, y no se hará.</strong> Una herramienta de seguridad que necesita leer todo tu tráfico para
+            protegerte es un objetivo más valioso que la amenaza de la que te protege.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔑</div>
+          <h3>No lee el valor de tus cookies</h3>
+          <p>Solo sus atributos de seguridad. El valor de una cookie de sesión <em>es</em> la credencial: recogerlo
+            convertiría el informe forense en un botín esperando a que alguien lo copie.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🛡</div>
+          <h3>No es antivirus ni EDR</h3>
+          <p>No elimina nada, no bloquea nada, no desinstala extensiones ni borra cookies. Es el indicio temprano que
+            te dice <strong>dónde mirar</strong>. Complementa a tu solución de seguridad; no la reemplaza.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📐</div>
+          <h3>No promete lo que el navegador no permite</h3>
+          <p>Los permisos de sitio no se pueden enumerar; el almacenamiento solo se mide donde hay pestaña abierta. Las
+            pestañas afectadas lo <strong>declaran</strong> en vez de mostrar un cero que parezca «todo limpio».</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🪞</div>
+          <h3>No se borra de su propio informe</h3>
+          <p>RootCause aparece en la lista de extensiones con su puntaje real —pide acceso a todas las páginas y a las
+            cookies, que es literalmente su trabajo—. Queda fuera de la regla para no generar ruido permanente, y esa
+            excepción está documentada, no escondida.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔓</div>
+          <h3>Publica sus propios agujeros</h3>
+          <p>Hoy no hay token entre la extensión y el panel: otro programa local con tus permisos podría hablarle. Está
+            en el roadmap y escrito en <code>LIMITACIONES.md</code>, porque un límite conocido vale más que una
+            garantía implícita.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════  FAMILY  ════════════════════════════ -->
+  <section id="family" class="section">
+    <div class="container">
+      <h2 class="section-title">👥 Familia RootCause</h2>
+      <p class="section-sub">La misma filosofía en cada superficie: la distorsión como indicio temprano.</p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🖥</div>
+          <h3>Windows Inspector</h3>
+          <p>El hermano mayor: software forense de ciberseguridad para Windows en <strong>Rust</strong>. CPU, disco,
+            procesos, autoarranque, servicios, red local y ETW/WPR.<br />
+            <a href="https://vladimiracunadev-create.github.io/rootcause-windows-inspector/">Página del producto →</a>
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📱</div>
+          <h3>Mobile Inspector</h3>
+          <p><strong>Flutter</strong> con núcleo Dart compartido y colectores nativos Kotlin/Swift. Memoria,
+            almacenamiento, batería, permisos de apps y detección de stalkerware.<br />
+            <a href="https://vladimiracunadev-create.github.io/rootcause-mobile-inspector/">Página del producto →</a>
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🌐</div>
+          <h3>Web Inspector</h3>
+          <p>Esta edición: <strong>Node + JavaScript sin dependencias</strong>. El navegador ve <em>qué entró</em>; el
+            inspector de Windows ve <em>qué pasó después</em>. Ninguna finge cubrir a la otra.<br />
+            <a href="https://github.com/vladimiracunadev-create/rootcause-web-inspector">Repositorio →</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════  FOOTER  ════════════════════════════ -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <h4>RootCause Web Inspector</h4>
+        <p>Sensor forense de la superficie del navegador.<br />
+          Diagnóstico primero. Intervención después.<br />
+          Telemetría: cero, verificada en CI.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Recursos</h4>
+        <ul>
+          <li><a href="https://github.com/vladimiracunadev-create/rootcause-web-inspector">Repositorio</a></li>
+          <li><a href="https://github.com/vladimiracunadev-create/rootcause-web-inspector/tree/main/docs">Documentación</a></li>
+          <li><a href="https://github.com/vladimiracunadev-create/rootcause-web-inspector/blob/main/docs/DETECCION_AMENAZAS.md">Qué detecta</a></li>
+          <li><a href="https://github.com/vladimiracunadev-create/rootcause-web-inspector/blob/main/docs/LIMITACIONES.md">Qué NO detecta</a></li>
+          <li><a href="privacidad.html">Privacidad local</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Familia</h4>
+        <ul>
+          <li><a href="https://vladimiracunadev-create.github.io/rootcause-windows-inspector/">Windows Inspector</a></li>
+          <li><a href="https://vladimiracunadev-create.github.io/rootcause-mobile-inspector/">Mobile Inspector</a></li>
+          <li><a href="https://github.com/vladimiracunadev-create">@vladimiracunadev-create</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>Vladimir Acuña · Apache 2.0</p>
+    </div>
+  </footer>
+
+</body>
+
+</html>

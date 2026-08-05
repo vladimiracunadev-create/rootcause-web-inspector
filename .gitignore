@@ -1,0 +1,28 @@
+# ── Node ─────────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+.npm/
+*.tsbuildinfo
+
+# ── Datos locales del inspector — NUNCA se versionan ─────────
+# El historial y los exports contienen dominios, cookies y nombres de
+# archivo del equipo real. Son evidencia privada, no codigo.
+.rootcause-web/
+*.snapshot.json
+*.forense.json
+history.jsonl
+
+# ── Empaquetado de la extension ──────────────────────────────
+dist/
+*.zip
+*.crx
+*.pem
+
+# ── IDE ──────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+
+# ── SO ───────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db

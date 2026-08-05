@@ -1,0 +1,9 @@
+# Normaliza los finales de linea en el repositorio a LF.
+# Motivo concreto: `scripts/ci-local.sh` y los workflows corren en Linux, y un
+# CRLF en un shebang rompe el script con un error que no dice nada util.
+* text=auto eol=lf
+
+# Binarios: nunca se tocan.
+*.png binary
+*.zip binary
+*.crx binary

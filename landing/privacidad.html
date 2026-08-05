@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Política de privacidad local de RootCause Web Inspector: qué datos se leen, dónde van y cómo comprobarlo sin confiar en nadie." />
+  <title>Privacidad · RootCause Web Inspector</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+
+<body>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <span class="nav-logo">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="10" stroke="#1f6feb" stroke-width="1.5" />
+          <circle cx="11" cy="11" r="5" stroke="#1f6feb" stroke-width="1.5" />
+          <circle cx="11" cy="11" r="1.5" fill="#1f6feb" />
+        </svg>
+        RootCause Web
+      </span>
+      <nav class="nav-links">
+        <a href="index.html">Inicio</a>
+        <a href="https://github.com/vladimiracunadev-create/rootcause-web-inspector" class="btn-nav">Ver en GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">🔒 Privacidad local</h2>
+      <p class="section-sub"><strong>RootCause Web Inspector no tiene servidores.</strong> No hay cuenta, no hay
+        registro, no hay nube, no hay analítica, no hay crash reporting. No existe un lugar al que mandar tus datos
+        porque no existe ese lugar.</p>
+
+      <h3 class="section-title">Qué se lee, y qué no</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dato</th>
+              <th>Se lee</th>
+              <th>NO se lee</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Cookies</code></td>
+              <td>Dominio, nombre, <code>Secure</code>, <code>HttpOnly</code>, <code>SameSite</code>, caducidad</td>
+              <td><strong>El valor de la cookie</strong></td>
+            </tr>
+            <tr>
+              <td><code>Correo</code></td>
+              <td>Que existen cookies vivas para el dominio del proveedor</td>
+              <td>Mensajes, remitentes, asuntos, tu dirección</td>
+            </tr>
+            <tr>
+              <td><code>Extensiones</code></td>
+              <td>Nombre, versión, estado, origen y permisos declarados</td>
+              <td>Su código, sus datos, lo que hace</td>
+            </tr>
+            <tr>
+              <td><code>Descargas</code></td>
+              <td>Nombre de archivo, URL de origen, tamaño, fecha</td>
+              <td>El contenido del archivo</td>
+            </tr>
+            <tr>
+              <td><code>Permisos</code></td>
+              <td>Origen y estado de cámara/micrófono/ubicación/notificaciones</td>
+              <td>Nada más</td>
+            </tr>
+            <tr>
+              <td><code>Almacenamiento</code></td>
+              <td>Bytes usados y número de claves, por origen abierto</td>
+              <td>El contenido de <code>localStorage</code> o IndexedDB</td>
+            </tr>
+            <tr>
+              <td><code>Navegador</code></td>
+              <td>Nombre, versión, plataforma, idioma, DNT, cookies de terceros</td>
+              <td>Historial, marcadores, contraseñas</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="section-title">Dónde van</h3>
+      <p class="section-sub">A un único sitio: <code>http://127.0.0.1:&lt;puerto&gt;/api/snapshot</code>, un proceso
+        Node corriendo en tu propio equipo. De ahí, a dos archivos en tu carpeta de usuario:
+        <code>~/.rootcause-web/history.jsonl</code> y <code>~/.rootcause-web/config.json</code>. El historial guarda el
+        veredicto y los hallazgos, <strong>nunca las cookies crudas</strong>.</p>
+
+      <h3 class="section-title">Cómo comprobarlo sin confiar en nadie</h3>
+      <div class="req-grid">
+        <div class="req-card">
+          <h3>La CSP de la extensión</h3>
+          <ul>
+            <li><code>connect-src</code> limitado a <code>127.0.0.1</code> y <code>localhost</code></li>
+            <li>Un <code>fetch</code> remoto lo bloquearía el navegador</li>
+          </ul>
+        </div>
+        <div class="req-card">
+          <h3>El guardián de CI</h3>
+          <ul>
+            <li><code>scripts/check-local-only.mjs</code></li>
+            <li>Corre en cada push y en cada PR</li>
+            <li>Tumba el build si se abre cualquier puerta</li>
+          </ul>
+        </div>
+        <div class="req-card">
+          <h3>La CSP del panel</h3>
+          <ul>
+            <li><code>default-src 'none'</code> en cada respuesta</li>
+            <li>Sin CDNs, sin fuentes remotas, sin analytics</li>
+          </ul>
+        </div>
+        <div class="req-card">
+          <h3>Cero dependencias</h3>
+          <ul>
+            <li>Sin <code>node_modules</code>, sin lockfile</li>
+            <li>Lo que no se instala no puede exfiltrar</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="section-title">Quién puede ver tu evidencia</h3>
+      <ul class="section-sub">
+        <li><strong>Tú</strong>, abriendo el panel.</li>
+        <li>Cualquiera con <strong>tu sesión de usuario</strong> en el equipo — el mismo modelo de amenaza que tu
+          propio navegador: quien tenga tu sesión ya tenía tus cookies.</li>
+        <li><strong>Nadie más.</strong> Ni por la red local, ni por internet, ni por una página web abierta.</li>
+      </ul>
+      <p class="section-sub">Límite conocido y escrito: otro <em>programa</em> local con tus permisos de usuario podría
+        hablarle al panel. Un token compartido lo cierra y está en el roadmap.</p>
+
+      <h3 class="section-title">Borrar todo</h3>
+      <div class="install-block">
+        <pre><code><span class="shell">$</span> rm -rf ~/.rootcause-web</code></pre>
+        <p class="install-note">O desde el panel: pestaña <strong>Historial → 🗑 Borrar historial</strong>. Luego quita
+          la extensión y borra el repositorio. No queda nada en ningún otro sitio, porque no hay ningún otro sitio.</p>
+      </div>
+
+      <p class="section-sub">Documento completo →
+        <a href="https://github.com/vladimiracunadev-create/rootcause-web-inspector/blob/main/docs/POLITICA_DE_PRIVACIDAD_LOCAL.md">
+          <code>docs/POLITICA_DE_PRIVACIDAD_LOCAL.md</code></a>
+      </p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-bottom">
+      <p>Vladimir Acuña · Apache 2.0 · <a href="index.html">Volver al inicio</a></p>
+    </div>
+  </footer>
+
+</body>
+
+</html>

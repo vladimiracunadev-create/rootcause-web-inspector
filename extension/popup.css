@@ -1,0 +1,89 @@
+/* Popup de la extension — mismo lenguaje visual que el panel y la landing. */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0d1117;
+  --bg-card: #1e2530;
+  --border: #30363d;
+  --accent: #1f6feb;
+  --accent-h: #388bfd;
+  --green: #3fb950;
+  --txt: #e6edf3;
+  --txt-sec: #8b949e;
+  --txt-mut: #484f58;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+}
+
+body {
+  width: 320px;
+  background: var(--bg);
+  color: var(--txt);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.55;
+  padding: 0 0 .8rem;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .75rem .9rem;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+.head b { color: var(--accent-h); }
+
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .9rem;
+  margin: .8rem .9rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--txt-mut);
+  border-radius: 8px;
+}
+.verdict[data-verdict="normal"] { border-left-color: #3fb950; }
+.verdict[data-verdict="warning"] { border-left-color: #d29922; }
+.verdict[data-verdict="critical"] { border-left-color: #f85149; }
+
+.light { font-size: 1.7rem; line-height: 1; }
+.title { font-weight: 700; }
+.sub { color: var(--txt-sec); font-size: .8rem; }
+
+.actions { display: flex; gap: .5rem; padding: 0 .9rem; }
+
+.btn {
+  flex: 1;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--txt-sec);
+  border-radius: 6px;
+  padding: .45rem .7rem;
+  font: inherit;
+  font-size: .82rem;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); color: var(--txt); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn.primary:hover { background: var(--accent-h); }
+
+.settings { padding: .9rem .9rem 0; display: grid; gap: .35rem; }
+.settings label { font-size: .78rem; color: var(--txt-sec); }
+.settings input[type="number"] {
+  background: #010409;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--txt);
+  padding: .3rem .5rem;
+  font: inherit;
+  font-size: .82rem;
+}
+.check { display: flex; align-items: center; gap: .45rem; margin-top: .3rem; }
+
+.foot { padding: .8rem .9rem 0; border-top: 1px solid var(--border); margin-top: .9rem; }
+.foot p { font-size: .78rem; color: var(--txt-sec); }
+.mini { color: var(--txt-mut) !important; font-size: .72rem !important; margin-top: .2rem; }
