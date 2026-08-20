@@ -105,6 +105,14 @@ sola petición saliente y sin lista de reputación de nadie.
   CHIPS y el diff entre capturas.** Nada de eso se ha implementado. Se
   reorganiza honestamente en `v0.2.1`, `v0.2.2` y `v0.2.3` en vez de darse por
   hecho.
+- **La entrada de la v0.1.0 decía «Panel de 10 secciones» y el roadmap decía 11.**
+  Eran 11: el dato del changelog estaba mal el día que se escribió. Corregido
+  ahí, y declarado aquí en vez de reescribir la historia en silencio.
+- **Marcadores de estado que se habían quedado atrás** tras esta versión:
+  `RECLUTADORES.md` (tests y documentos), `JAVASCRIPT_PARA_ROOTCAUSE.md` (tests,
+  pestañas y rutas de la API) y `TESTING.md` («las dos puertas de calidad»,
+  cuando ya son tres). Las referencias históricas de changelog y roadmap se
+  conservan intactas.
 
 ## [0.1.0] - 2026-08-04 — Base honesta
 
@@ -142,7 +150,7 @@ guarda, lo que deja entrar y lo que deja salir.
   loopback, un recurso remoto en el HTML, una CSP de extensión abierta o un bind
   a `0.0.0.0`. Es el equivalente del `check-no-internet.sh` de la edición Mobile
   para esta superficie.
-- **Panel de 10 secciones** con barra lateral estilo Windows 11, tema
+- **Panel de 11 secciones** con barra lateral estilo Windows 11, tema
   claro/oscuro, filtros de cookies, umbrales editables y atajos `Ctrl`+`1…9`.
   Sin framework y sin bundler: el panel importa el **mismo** `core/` que usa el
   servidor, así que front y back no pueden desincronizarse.

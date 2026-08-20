@@ -151,18 +151,29 @@ probado.
 
 ---
 
-## Las dos puertas de calidad
+## Las tres puertas de calidad
 
-Además de los tests, dos scripts que corren en CI y localmente:
+Además de los tests, tres scripts que corren en CI y localmente:
 
 ```bash
-node scripts/check-syntax.mjs      # sintaxis, JSON, restos de depuración
-node scripts/check-local-only.mjs  # el claim central del producto
+node scripts/check-syntax.mjs             # sintaxis, JSON, restos de depuración
+node scripts/check-local-only.mjs         # el claim central del producto
+node scripts/check-page-guard-privacy.mjs # la frontera de lo que Browser Guard lee
+```
+
+Más una cuarta comprobación que no es una puerta de estilo sino de coherencia:
+
+```bash
+node scripts/sync-page-guard.mjs --check  # core/ y extension/ no pueden divergir
 ```
 
 `check-local-only.mjs` es el equivalente de este repositorio al
 `check-no-internet.sh` de la edición Mobile: convierte «cero telemetría» de
-promesa en hecho comprobado. Detalle en [`CI_GITHUB.md`](CI_GITHUB.md).
+promesa en hecho comprobado.
+
+`check-page-guard-privacy.mjs` hace lo mismo con la frontera de privacidad de
+Browser Guard: si alguien añade lectura de campos, HTML crudo, capturas o un
+listener de teclado, el build cae. Detalle en [`CI_GITHUB.md`](CI_GITHUB.md).
 
 ---
 
@@ -176,5 +187,5 @@ promesa en hecho comprobado. Detalle en [`CI_GITHUB.md`](CI_GITHUB.md).
 .\scripts\ci-local.ps1      # Windows
 ```
 
-Corren exactamente lo mismo que el job `quality`: versión de Node, las dos
-puertas, los tests y el humo del CLI.
+Corren exactamente lo mismo que el job `quality`: versión de Node, las tres
+puertas, la sincronía del motor de Browser Guard, los tests y el humo del CLI.

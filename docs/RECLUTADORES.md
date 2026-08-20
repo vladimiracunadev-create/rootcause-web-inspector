@@ -119,9 +119,11 @@ dónde salió.
 | APIs de navegador | Extensión MV3, service worker, `cookies`/`management`/`downloads`/`contentSettings` |
 | Backend | Servidor HTTP con biblioteca estándar, enrutado, estáticos, persistencia |
 | Frontend | Panel de 12 secciones sin framework ni bundler, tema claro/oscuro, accesible |
-| Testing | 80 tests, integración real sobre HTTP, tests que protegen decisiones de producto |
+| Testing | 160 tests, integración real sobre HTTP, tests que protegen decisiones de producto |
 | DevOps | 3 workflows, pinneo a SHA, matriz de versiones, release verificado |
-| Documentación técnica | 17 documentos en español, con los límites publicados |
+| Documentación técnica | 21 documentos en español, con los límites publicados |
+| Detección heurística | Browser-in-the-Browser y homógrafos Punycode, con familias de evidencia independientes para acotar el falso positivo |
+| Privacidad como puerta de build | `check-page-guard-privacy.mjs`: la frontera de lo que se lee, comprobada en CI en vez de prometida |
 | Criterio de producto | Alcance definido por lo que la evidencia sostiene, no por lo que suena bien |
 
 ---

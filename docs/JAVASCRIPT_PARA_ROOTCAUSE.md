@@ -48,10 +48,10 @@ Lo que se pierde y cómo se cubre:
 
 | Se renuncia a | Se cubre con |
 |---|---|
-| Express / Fastify | `node:http` — el enrutado del panel son 12 rutas |
+| Express / Fastify | `node:http` — el enrutado del panel son 9 rutas de API |
 | ESLint / Prettier | `scripts/check-syntax.mjs` (`node --check` + reglas de estilo mínimas) |
-| Jest / Vitest | `node:test` — nativo desde Node 18, 80 tests corriendo |
-| React / Vue | DOM directo. El panel son 10 pestañas, no una SPA |
+| Jest / Vitest | `node:test` — nativo desde Node 18, 160 tests corriendo |
+| React / Vue | DOM directo. El panel son 12 pestañas, no una SPA |
 | Webpack / Vite | Módulos ES nativos servidos tal cual. No hay build |
 | SQLite | JSON Lines — apéndice al final, legible con cualquier editor |
 | `sharp` para los iconos | `scripts/make-icons.mjs`: codificador PNG con `node:zlib` |
