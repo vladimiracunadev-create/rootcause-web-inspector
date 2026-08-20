@@ -59,6 +59,7 @@ npm run fixtures                    # sirve los fixtures de prueba manual
 | `node scripts/check-page-guard-privacy.mjs` | La frontera de privacidad de Browser Guard, comprobada archivo a archivo |
 | `node scripts/sync-page-guard.mjs` | Regenera la copia del motor en `extension/`; `--check` falla si divergen |
 | `node scripts/serve-fixtures.mjs` | Sirve los fixtures manuales en `http://fixtures.localhost:8099/` |
+| `node scripts/make-screenshots.mjs` | Regenera las capturas de `docs/img/` con un Chromium headless (necesita el panel y los fixtures arriba) |
 | `node scripts/make-icons.mjs` | Regenera los PNG de la extensión (codificador propio con `node:zlib`) |
 | `./scripts/ci-local.sh` | Réplica local del job `quality` (Linux/macOS) |
 | `.\scripts\ci-local.ps1` | Réplica local del job `quality` (Windows) |

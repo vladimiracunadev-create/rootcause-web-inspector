@@ -539,10 +539,21 @@ function renderPageThreats() {
     .map((event) => {
       const scored = scorePageGuardSignals(event.signals, thresholds);
       const text = findingText(event.kind);
+      const confianza = PAGE_GUARD.confidence[scored.confidence] ?? scored.confidence;
+
       return [
         fmtDate(event.observedAt),
-        event.actualHost ?? '—',
-        (event.claimedHosts ?? []).join(', ') || '—',
+        // Dominio real y reclamado van juntos: la comparación ENTRE los dos es
+        // el hallazgo, y separarlos en dos columnas obligaba a leer a saltos.
+        el('div', {
+          cls: 'host-pair',
+          children: [
+            el('div', { cls: 'host-real', text: event.actualHost ?? '—' }),
+            (event.claimedHosts ?? []).length > 0
+              ? el('div', { cls: 'host-claimed', text: `dice ser  ${event.claimedHosts.join(', ')}` })
+              : el('div', { cls: 'host-claimed muted', text: 'sin dominio declarado en la ventana' }),
+          ],
+        }),
         el('div', {
           children: [
             el('div', { text: text.title }),
@@ -553,12 +564,13 @@ function renderPageThreats() {
           children: [
             el('div', { text: `${scored.score}/100` }),
             bar(scored.score / 100),
+            el('div', { cls: 'metric-note', text: `confianza ${confianza.toLowerCase()}` }),
           ],
         }),
         scored.level === 'critical'
-          ? pill(`crítico · ${PAGE_GUARD.confidence[scored.confidence] ?? scored.confidence}`, 'bad')
+          ? pill('crítico', 'bad')
           : scored.level === 'warning'
-            ? pill(`advertencia · ${PAGE_GUARD.confidence[scored.confidence] ?? scored.confidence}`, 'warn')
+            ? pill('advertencia', 'warn')
             : pill('sin advertencia', 'ok'),
         el('ul', {
           cls: 'finding-evidence',
@@ -566,31 +578,37 @@ function renderPageThreats() {
             el('li', { text: PAGE_GUARD.signals[signal] ?? signal }),
           ),
         }),
-        el('div', {
-          children: [
-            el('div', { text: PAGE_GUARD.recommendation }),
-            el('div', { cls: 'metric-note', text: PAGE_GUARD.heuristicNotice }),
-          ],
-        }),
       ];
     });
 
   host.append(
     table(
       [
-        { label: 'Fecha' },
-        { label: 'Dominio real', cls: 'mono' },
-        { label: 'Dominio reclamado', cls: 'mono' },
+        { label: 'Fecha', cls: 'nowrap' },
+        { label: 'Dominio real → reclamado', cls: 'mono' },
         { label: 'Tipo de detección' },
         { label: 'Puntaje', cls: 'num' },
-        { label: 'Nivel · confianza' },
-        { label: 'Señales' },
-        { label: 'Recomendación' },
+        { label: 'Nivel' },
+        { label: 'Señales observadas' },
       ],
       rows,
       'Browser Guard está activo y no ha registrado ningún evento sospechoso. Solo se guarda lo que supera el umbral de advertencia: una navegación normal no deja rastro aquí.',
     ),
   );
+
+  // La recomendación y el aviso de heurística son los MISMOS para cada evento.
+  // Repetirlos fila a fila estrujaba la tabla y no añadía nada: van una vez.
+  if (surface.items.length > 0) {
+    host.append(
+      el('div', {
+        cls: 'guard-footnote',
+        children: [
+          el('p', { cls: 'guard-reco', text: PAGE_GUARD.recommendation }),
+          el('p', { cls: 'guard-heuristic', text: PAGE_GUARD.heuristicNotice }),
+        ],
+      }),
+    );
+  }
 }
 
 function renderBrowser() {

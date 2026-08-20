@@ -82,6 +82,10 @@ Así que primero lo que **no** es:
 > no puntúa la "confianza" de un sitio. Detecta **estructuras concretas** y
 > **nombres de dominio concretos**, y nada más.
 
+📐 **Si solo vas a leer una cosa sobre esto**, que sea
+[`ALCANCE_BROWSER_GUARD.md`](ALCANCE_BROWSER_GUARD.md): el alcance completo en
+una página, con el árbol de decisión y ocho casos concretos.
+
 ### ✅ Detectado heurísticamente
 
 | Variante | Qué la delata |

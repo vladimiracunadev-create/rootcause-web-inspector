@@ -69,6 +69,13 @@ sola petición saliente y sin lista de reputación de nadie.
 - La suite pasa de 80 a **160 tests**.
 - **Job `page-guard`** en `ci.yml`, y las dos comprobaciones nuevas en
   `release-web.yml`.
+- **`docs/ALCANCE_BROWSER_GUARD.md`** — el alcance completo en una sola página,
+  con árbol de decisión, ocho casos concretos y lo que queda fuera con su
+  motivo. Nace de una pregunta directa: el alcance estaba repartido en cuatro
+  documentos y eso no es documentarlo, es esconderlo a plena vista.
+- **`scripts/make-screenshots.mjs`** y `docs/img/` — capturas del panel
+  generadas desde código con un Chromium headless por DevTools Protocol, cero
+  dependencias. Se versionan pero se regeneran, igual que los iconos PNG.
 
 ### Changed
 

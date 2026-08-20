@@ -65,6 +65,11 @@ node scripts/serve-fixtures.mjs
 # abre http://fixtures.localhost:8099/
 ```
 
+![Fixture BitB: una ventana falsa con barra de direcciones que dice accounts.google.com, dibujada dentro de una página local](img/fixture-bitb.png)
+
+La barra de arriba está **dibujada dentro de la página**: no se puede arrastrar
+fuera de ella, y el candado que muestra no significa nada.
+
 Se sirven desde `fixtures.localhost` a propósito: el content script **excluye**
 `127.0.0.1` y `localhost` —donde vive el panel—, así que en esos orígenes no se
 analizaría nada. Chromium resuelve cualquier `*.localhost` a loopback, así que
@@ -73,6 +78,7 @@ el tráfico sigue sin salir del equipo.
 | Fixture | Qué prueba | Esperado |
 |---|---|---|
 | `bitb-simulado.html` | Browser-in-the-Browser completo | 🔴 crítico |
+| `popup-vacio.html` | La ventana real que abre `popup-real.html` | — |
 | `modal-legitimo.html` | Falso positivo: modal del mismo origen | 🟢 sin hallazgo |
 | `banner-cookies.html` | Falso positivo: `z-index` máximo | 🟢 sin hallazgo |
 | `popup-real.html` | Evasión: abre una ventana real con `window.open` | 🟡 el evento se emite igual |

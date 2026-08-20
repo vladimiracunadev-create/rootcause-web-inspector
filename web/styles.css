@@ -398,3 +398,26 @@ td.num { text-align: right; font-family: var(--mono); }
   .verdict-card { flex-wrap: wrap; }
   .verdict-stats { margin-left: 0; }
 }
+
+/* ── Páginas sospechosas (Browser Guard) ─────────────────────────────────── */
+
+td.nowrap, th.nowrap { white-space: nowrap; }
+
+/* El dominio real y el que la ventana dice mostrar, uno encima del otro: la
+   comparacion entre ambos ES el hallazgo, y separarlos obligaba a leer a
+   saltos entre dos columnas. */
+.host-pair { display: grid; gap: .15rem; }
+.host-real { font-family: var(--mono); font-size: .8rem; color: var(--txt); }
+.host-claimed { font-family: var(--mono); font-size: .74rem; color: #d29922; }
+.host-claimed.muted { color: var(--txt-mut); }
+
+.guard-footnote {
+  margin-top: .9rem;
+  padding: .85rem 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid #f85149;
+  border-radius: 0 8px 8px 0;
+}
+.guard-reco { font-size: .88rem; color: var(--txt); }
+.guard-heuristic { font-size: .78rem; color: var(--txt-sec); margin-top: .45rem; }

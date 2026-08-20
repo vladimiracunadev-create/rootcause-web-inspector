@@ -49,6 +49,8 @@ desinstala extensiones y no lee el contenido de tu correo — detecta indicios
 ejecutables que entraron por una descarga sin cifrar, sitios con la cámara
 concedida) y deja evidencia exportable.
 
+![Panel local de RootCause Web Inspector: semáforo en crítico, siete métricas de superficie y la lista de hallazgos con su evidencia](docs/img/panel-resumen.png)
+
 > 🛡️ **Qué detecta hoy, amenaza por amenaza (con honestidad):** [`docs/DETECCION_AMENAZAS.md`](docs/DETECCION_AMENAZAS.md)
 
 ---
@@ -66,14 +68,17 @@ Una capacidad **local y en tiempo real** que detecta:
 - dominios **homógrafos, Punycode** o visualmente parecidos a un proveedor de
   identidad protegido.
 
+![Pestaña «Páginas sospechosas» del panel local: un evento crítico de Browser-in-the-Browser con su dominio real, el dominio que la ventana afirmaba, las señales observadas y el puntaje](docs/img/panel-paginas-sospechosas.png)
+
 > ### ⚠️ Lo que NO es
 >
 > **No es detección universal de phishing.** Detecta variantes concretas y
 > declara cuáles. Un phishing en su propio dominio, sin ventana simulada, **no
 > dispara nada**. Una ventana falsa dibujada entera en un `canvas` **puede
 > escapar** al detector — y hay un fixture en el repositorio que lo demuestra.
-> Todo eso, variante por variante, en
-> [`docs/DETECCION_AMENAZAS.md`](docs/DETECCION_AMENAZAS.md).
+>
+> 📐 **El alcance exacto, en una sola página con su árbol de decisión:**
+> [`docs/ALCANCE_BROWSER_GUARD.md`](docs/ALCANCE_BROWSER_GUARD.md)
 
 Tres decisiones que lo sostienen:
 
@@ -314,8 +319,9 @@ rootcause-web-inspector/
 │   └── popup.*           ← semáforo en la barra y ajustes
 ├── test/                 ← 160 tests con node:test + fixtures manuales
 ├── scripts/              ← tres puertas de calidad, sincronizador del motor,
-│                           generador de iconos, servidor de fixtures, CI local
-├── docs/                 ← 20 documentos
+│                           generadores de iconos y capturas, servidor de
+│                           fixtures, CI local
+├── docs/                 ← 21 documentos + capturas generadas desde codigo
 ├── landing/              ← landing servida por GitHub Pages
 └── .github/workflows/    ← ci.yml · deploy-landing.yml · release-web.yml
 ```
@@ -415,7 +421,7 @@ Detalle completo → [`docs/LIMITACIONES.md`](docs/LIMITACIONES.md)
 |---|---|
 | 🧑‍💻 Desarrollador | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/JAVASCRIPT_PARA_ROOTCAUSE.md`](docs/JAVASCRIPT_PARA_ROOTCAUSE.md) · [`docs/HEURISTICAS.md`](docs/HEURISTICAS.md) · [`docs/TESTING.md`](docs/TESTING.md) · [`docs/COMMANDS.md`](docs/COMMANDS.md) |
 | 👤 Usuario final | [`docs/MANUAL_USUARIO.md`](docs/MANUAL_USUARIO.md) · [`docs/INSTALACION_EXTENSION.md`](docs/INSTALACION_EXTENSION.md) · [`docs/OPERACION.md`](docs/OPERACION.md) · [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) |
-| 🛡️ Seguridad | [`docs/DETECCION_AMENAZAS.md`](docs/DETECCION_AMENAZAS.md) · [`docs/LIMITACIONES.md`](docs/LIMITACIONES.md) · [`docs/POLITICA_DE_PRIVACIDAD_LOCAL.md`](docs/POLITICA_DE_PRIVACIDAD_LOCAL.md) · [`SECURITY.md`](SECURITY.md) |
+| 🛡️ Seguridad | [`docs/ALCANCE_BROWSER_GUARD.md`](docs/ALCANCE_BROWSER_GUARD.md) · [`docs/DETECCION_AMENAZAS.md`](docs/DETECCION_AMENAZAS.md) · [`docs/LIMITACIONES.md`](docs/LIMITACIONES.md) · [`docs/POLITICA_DE_PRIVACIDAD_LOCAL.md`](docs/POLITICA_DE_PRIVACIDAD_LOCAL.md) · [`SECURITY.md`](SECURITY.md) |
 | 📋 Release | [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) · [`docs/CI_GITHUB.md`](docs/CI_GITHUB.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`docs/ROADMAP.md`](docs/ROADMAP.md) |
 | 🧭 Producto | [`docs/CATALOGO_PRODUCTO.md`](docs/CATALOGO_PRODUCTO.md) · [`docs/LICENCIA_Y_DECISION.md`](docs/LICENCIA_Y_DECISION.md) · [`docs/RECLUTADORES.md`](docs/RECLUTADORES.md) |
 | 📑 Todo | [`docs/INDEX.md`](docs/INDEX.md) |

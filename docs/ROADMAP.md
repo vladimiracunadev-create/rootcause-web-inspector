@@ -51,6 +51,8 @@ identidad conocido.
   **opcional**.
 - **Tercera puerta de calidad**: `scripts/check-page-guard-privacy.mjs`.
 - **160 tests** (78 nuevos) y cinco fixtures manuales.
+- **`ALCANCE_BROWSER_GUARD.md`**: el alcance en una página, con árbol de
+  decisión, y capturas del panel generadas desde código.
 
 ---
 

@@ -134,7 +134,10 @@ para poder advertir en el acto. La solución no es mantener dos copias a mano:
 | CI (`page-guard`) | Regenera y corre `git diff --exit-code` |
 
 Es el mismo principio que ya se aplicaba a los iconos PNG: se versionan, pero se
-generan desde código.
+generan desde código. Y el mismo que se aplica a las capturas de pantalla de la
+documentación (`scripts/make-screenshots.mjs`): una imagen en un repositorio de
+seguridad es una afirmación sobre el producto, y una afirmación que nadie puede
+reproducir vale lo mismo que un rumor.
 
 **Por qué la advertencia no se dibuja en la página.** Porque la página atacante
 controla su propio DOM: podría taparla, imitarla o borrarla. El aviso vive en

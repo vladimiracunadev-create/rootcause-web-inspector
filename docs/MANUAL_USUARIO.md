@@ -24,6 +24,8 @@ puntaje de tu equipo con el de otro no significa nada.
 
 ## 🚦 Resumen
 
+![Pestaña Resumen: semáforo, métricas por superficie y hallazgos](img/panel-resumen.png)
+
 - El semáforo con su recuento de críticos y advertencias.
 - Siete tarjetas de métrica: cookies, sesiones de correo, extensiones activas,
   ejecutables descargados, permisos de sensor, orígenes con datos y páginas
@@ -114,6 +116,8 @@ Los eventos de **RootCause Browser Guard**: páginas que dibujaron dentro de sí
 mismas algo con forma de ventana del navegador, y dominios construidos para
 confundirse con un proveedor de identidad conocido.
 
+![Pestaña Páginas sospechosas, con un evento crítico y otro de advertencia](img/panel-paginas-sospechosas.png)
+
 Esta pestaña solo tiene datos si **activaste la protección** en el popup de la
 extensión. Si no, dirá que la superficie no está disponible y por qué — no un
 cero que parezca "todo limpio".
@@ -149,8 +153,9 @@ Si conoces el sitio y sabes que es legítimo, el popup tiene **✓ Confiar** par
 marcar ese dominio y dejar de recibir avisos suyos.
 
 **No es detección universal de phishing.** Un sitio de phishing en su propio
-dominio, sin ventana simulada, no dispara nada. Está escrito, variante por
-variante, en [`DETECCION_AMENAZAS.md`](DETECCION_AMENAZAS.md).
+dominio, sin ventana simulada, no dispara nada. El alcance completo, con árbol
+de decisión y ocho casos concretos, está en
+[`ALCANCE_BROWSER_GUARD.md`](ALCANCE_BROWSER_GUARD.md).
 
 ## 🌐 Navegador
 
@@ -161,6 +166,8 @@ Dos tablas:
   más rastreo elimina con menos sitios rotos.
 - **Cobertura de la captura**: qué superficies se leyeron y cuáles no, con el
   motivo. Aquí es donde un verde deja de parecer completo si no lo es.
+
+![Pestaña Navegador con la tabla de cobertura: qué superficie se leyó y cuál no](img/panel-navegador-cobertura.png)
 
   Si abres una captura antigua (esquema 1, de la v0.1.0), `pageThreats` aparece
   como no disponible con el motivo `no-disponible-en-esquema-1`: no es que no se
@@ -178,6 +185,8 @@ guarda el veredicto y los hallazgos, **nunca las cookies crudas**.
 
 Los umbrales que deciden cada severidad. Están aquí para que puedas **ver contra
 qué número se te está evaluando**, y cambiarlo si tu caso es distinto.
+
+![Pestaña Configuración con los umbrales editables, incluidos los seis de Browser Guard](img/panel-configuracion.png)
 
 Al guardar, la captura actual se **reevalúa** con los umbrales nuevos: se ve el
 efecto al momento.

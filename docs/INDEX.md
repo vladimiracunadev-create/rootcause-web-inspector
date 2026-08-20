@@ -16,6 +16,7 @@
 |---|---|
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Las tres piezas (extensión · núcleo · panel) y por qué están separadas |
 | [`JAVASCRIPT_PARA_ROOTCAUSE.md`](JAVASCRIPT_PARA_ROOTCAUSE.md) | Por qué JavaScript sin dependencias (y no TypeScript, React o Electron) |
+| [`ALCANCE_BROWSER_GUARD.md`](ALCANCE_BROWSER_GUARD.md) | **Qué detecta y qué NO** Browser Guard, en una página con su árbol de decisión |
 | [`HEURISTICAS.md`](HEURISTICAS.md) | Especificación exacta de las 16 reglas: umbral, severidad y evidencia |
 | [`TESTING.md`](TESTING.md) | Estrategia de tests, los 18 casos de Browser Guard, fixtures manuales y puertas de calidad |
 | [`REQUIREMENTS.md`](REQUIREMENTS.md) | Requisitos para usar el producto y para desarrollarlo |
