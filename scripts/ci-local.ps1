@@ -14,6 +14,14 @@ Write-Host '-- solo local (check-local-only.mjs) ----------------' -ForegroundCo
 node scripts/check-local-only.mjs
 if ($LASTEXITCODE -ne 0) { exit 1 }
 
+Write-Host '-- privacidad de Browser Guard ----------------------' -ForegroundColor Cyan
+node scripts/check-page-guard-privacy.mjs
+if ($LASTEXITCODE -ne 0) { exit 1 }
+
+Write-Host '-- motor de Browser Guard sincronizado --------------' -ForegroundColor Cyan
+node scripts/sync-page-guard.mjs --check
+if ($LASTEXITCODE -ne 0) { exit 1 }
+
 Write-Host '-- tests (node --test) ------------------------------' -ForegroundColor Cyan
 node --test
 if ($LASTEXITCODE -ne 0) { exit 1 }

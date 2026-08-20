@@ -6,6 +6,15 @@
 // exactamente contra que numero se le esta acusando de algo.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import {
+  PAGE_GUARD_THRESHOLDS,
+  PAGE_GUARD_WEIGHTS,
+  PAGE_GUARD_FAMILIES,
+  PAGE_GUARD_LIMITS,
+  PROTECTED_DOMAIN_GROUPS,
+  PAGE_GUARD_TRUSTED_HOSTS,
+} from './page_guard_engine.js';
+
 export const DEFAULT_CONFIG = Object.freeze({
   // ── Cookies ───────────────────────────────────────────────────────────────
   /** Dias de vida a partir de los cuales una cookie se considera longeva. */
@@ -34,7 +43,53 @@ export const DEFAULT_CONFIG = Object.freeze({
   // ── Historial ─────────────────────────────────────────────────────────────
   /** Capturas conservadas en el historial local. */
   historyLimit: 500,
+
+  // ── Browser Guard (paginas sospechosas) ───────────────────────────────────
+  //
+  // Los PESOS de cada señal viven en `core/page_guard_engine.js`, que es la
+  // fuente canonica que la extension copia. Aqui viven solo los umbrales que
+  // el usuario puede mover desde el panel.
+  /** Puntaje 0-100 a partir del cual un evento se convierte en advertencia. */
+  pageGuardWarningScore: PAGE_GUARD_THRESHOLDS.warning,
+  /** Puntaje 0-100 a partir del cual un evento se convierte en critico. */
+  pageGuardCriticalScore: PAGE_GUARD_THRESHOLDS.critical,
+  /** Familias de evidencia independientes minimas para una advertencia. */
+  pageGuardMinFamiliesWarning: PAGE_GUARD_THRESHOLDS.minFamiliesWarning,
+  /** Familias de evidencia independientes minimas para un critico. */
+  pageGuardMinFamiliesCritical: PAGE_GUARD_THRESHOLDS.minFamiliesCritical,
+  /** Horas que se conserva un evento sospechoso antes de caducar. */
+  pageGuardRetentionHours: 24,
+  /** Eventos sospechosos conservados como maximo. */
+  pageGuardMaxEvents: PAGE_GUARD_LIMITS.maxEvents,
 });
+
+/**
+ * Traduce la configuracion del usuario a los umbrales que espera el motor de
+ * Browser Guard. Una sola conversion, en un solo sitio.
+ *
+ * @param {object} cfg configuracion ya resuelta
+ * @returns {object}
+ */
+export function pageGuardThresholdsFrom(cfg) {
+  return {
+    warning: cfg?.pageGuardWarningScore ?? PAGE_GUARD_THRESHOLDS.warning,
+    critical: cfg?.pageGuardCriticalScore ?? PAGE_GUARD_THRESHOLDS.critical,
+    minFamiliesWarning: cfg?.pageGuardMinFamiliesWarning ?? PAGE_GUARD_THRESHOLDS.minFamiliesWarning,
+    minFamiliesCritical: cfg?.pageGuardMinFamiliesCritical ?? PAGE_GUARD_THRESHOLDS.minFamiliesCritical,
+  };
+}
+
+// Re-exportadas para que el core y el panel tengan un unico punto de entrada a
+// la configuracion, sin que nadie tenga que saber en que archivo vive cada
+// tabla. La fuente sigue siendo `page_guard_engine.js`.
+export {
+  PAGE_GUARD_WEIGHTS,
+  PAGE_GUARD_FAMILIES,
+  PAGE_GUARD_THRESHOLDS,
+  PAGE_GUARD_LIMITS,
+  PROTECTED_DOMAIN_GROUPS,
+  PAGE_GUARD_TRUSTED_HOSTS,
+};
 
 /**
  * Dominios de correo web conocidos.

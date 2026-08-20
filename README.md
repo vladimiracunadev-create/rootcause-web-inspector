@@ -11,7 +11,7 @@
 ║  ╚═╝  ╚═╝ ╚═════╝  ╚═════╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝ ╚═════╝╚══════╝╚══════╝      ║
 ║                                                                                   ║
 ║                          W E B   I N S P E C T O R                                ║
-║              Sensor forense del navegador · Node + JS · v0.1.0                    ║
+║              Sensor forense del navegador · Node + JS · v0.2.0                    ║
 ╚═══════════════════════════════════════════════════════════════════════════════════╝
 ```
 
@@ -20,7 +20,7 @@
 [![Node](https://img.shields.io/badge/node-%E2%89%A5%2020.11-green.svg)](docs/REQUIREMENTS.md)
 [![Dependencias](https://img.shields.io/badge/dependencias-0-success.svg)](docs/JAVASCRIPT_PARA_ROOTCAUSE.md)
 [![Telemetría](https://img.shields.io/badge/telemetr%C3%ADa-cero-success.svg)](docs/POLITICA_DE_PRIVACIDAD_LOCAL.md)
-[![Version](https://img.shields.io/badge/version-0.1.0-green.svg)](docs/ROADMAP.md)
+[![Version](https://img.shields.io/badge/version-0.2.0-green.svg)](docs/ROADMAP.md)
 
 🌐 **[Página del producto →](https://vladimiracunadev-create.github.io/rootcause-web-inspector/)**  ·  📘 **[Manual de usuario →](docs/MANUAL_USUARIO.md)** (qué es cada cosa, en claro)
 
@@ -34,8 +34,9 @@ sobre Node, **sin una sola dependencia**.
 
 Hereda la misma razón de existir: **cualquier distorsión anómala de lo que el
 navegador guarda, deja entrar o deja salir —cookies, sesiones de correo,
-extensiones, descargas, permisos de sitio— puede ser el primer indicio de que
-algo está ocurriendo.** RootCause vigila esas distorsiones de forma agnóstica,
+extensiones, descargas, permisos de sitio, o una página que finge ser una
+ventana del navegador— puede ser el primer indicio de que algo está
+ocurriendo.** RootCause vigila esas distorsiones de forma agnóstica,
 las evalúa con un motor de reglas local y explica el veredicto con evidencia.
 Todo se queda en tu equipo: **el panel escucha solo en `127.0.0.1` y no hay una
 sola petición saliente.**
@@ -49,6 +50,53 @@ ejecutables que entraron por una descarga sin cifrar, sitios con la cámara
 concedida) y deja evidencia exportable.
 
 > 🛡️ **Qué detecta hoy, amenaza por amenaza (con honestidad):** [`docs/DETECCION_AMENAZAS.md`](docs/DETECCION_AMENAZAS.md)
+
+---
+
+## 🆕 v0.2.0 — RootCause Browser Guard
+
+Una capacidad **local y en tiempo real** que detecta:
+
+- ataques **Browser-in-the-Browser**: páginas que dibujan dentro de sí mismas
+  algo con forma de ventana real del navegador;
+- **barras de direcciones falsas** pintadas dentro de una página;
+- la **diferencia** entre el dominio que esa ventana afirma mostrar y el dominio
+  real de la pestaña;
+- **contraseñas, OTP o datos de pago** dentro de una ventana sospechosa;
+- dominios **homógrafos, Punycode** o visualmente parecidos a un proveedor de
+  identidad protegido.
+
+> ### ⚠️ Lo que NO es
+>
+> **No es detección universal de phishing.** Detecta variantes concretas y
+> declara cuáles. Un phishing en su propio dominio, sin ventana simulada, **no
+> dispara nada**. Una ventana falsa dibujada entera en un `canvas` **puede
+> escapar** al detector — y hay un fixture en el repositorio que lo demuestra.
+> Todo eso, variante por variante, en
+> [`docs/DETECCION_AMENAZAS.md`](docs/DETECCION_AMENAZAS.md).
+
+Tres decisiones que lo sostienen:
+
+| Decisión | Por qué |
+|---|---|
+| **Viene desactivado y exige consentimiento informado** | Es la única capa que analiza la estructura de las páginas que visitas. Apagada, no instala un solo observador |
+| **La advertencia no se dibuja dentro de la página** | La página atacante controla su DOM: podría tapar, imitar o borrar el aviso. Va en el badge, el popup y una página interna de la extensión |
+| **No bloquea nada** | *Diagnóstico primero, intervención después.* No impide enviar un formulario ni cierra pestañas |
+
+**La frontera de privacidad, dicha con precisión:** Browser Guard analiza
+localmente geometría, atributos estructurales, tipos de campo y posibles nombres
+de dominio visibles. **Nunca** recoge valores introducidos por el usuario, texto
+libre, HTML completo, imágenes, capturas de pantalla ni contenido de correo.
+Solo conserva evidencia mínima cuando existe un evento sospechoso.
+
+Y no es una promesa del README —
+[`scripts/check-page-guard-privacy.mjs`](scripts/check-page-guard-privacy.mjs)
+tumba el build si alguien añade lectura de campos, HTML crudo, capturas,
+listeners de teclado o un destino de red.
+
+```bash
+node scripts/check-page-guard-privacy.mjs   # córrelo tú mismo
+```
 
 ---
 
@@ -70,7 +118,7 @@ evaluar el panel entero antes de instalar nada. Para ver tu estado real, carga
 la extensión → [`docs/INSTALACION_EXTENSION.md`](docs/INSTALACION_EXTENSION.md).
 
 ```bash
-npm run ci        # las dos puertas de calidad + los 80 tests
+npm run ci        # las tres puertas de calidad + los 160 tests
 ```
 
 Requisitos completos → [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md)
@@ -89,6 +137,8 @@ Requisitos completos → [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md)
 | ¿Qué sitios tienen mi cámara o mi micrófono? | Permisos de sensor concedidos de forma permanente |
 | ¿Cuánto me rastrean? | Recuento de cookies de rastreo y de identificadores de más de un año |
 | ¿Qué guarda cada sitio en mi disco? | Almacenamiento por origen |
+| ¿Esta «ventana de Google» que me pide la contraseña es de verdad? | Browser Guard compara el dominio que la ventana afirma con el real de la pestaña |
+| ¿Este dominio se parece sospechosamente al de mi proveedor? | Homógrafos, Punycode y parecidos tipográficos contra una lista local |
 | ¿Puedo demostrar cómo estaba todo hoy? | Export JSON forense con huella SHA-256 verificable |
 
 ---
@@ -109,7 +159,7 @@ flowchart LR
 
 El mismo principio del rule engine de la edición Windows (Rust) y de la Mobile
 (Dart), portado a JavaScript puro — 100 % testeable sin navegador y sin
-extensión. **Doce familias de regla:**
+extensión. **Dieciséis familias de regla:**
 
 | Superficie | Reglas |
 |---|---|
@@ -120,7 +170,12 @@ extensión. **Doce familias de regla:**
 | 🎛️ Permisos | `site-permission-dangerous` · `site-permission-notifications` |
 | 🗃️ Almacenamiento | `storage-heavy-origin` |
 | 🌐 Navegador | `browser-surface-exposed` |
+| 🛡️ Páginas sospechosas | `browser-in-browser-suspected` · `phishing-lookalike-domain` |
 | 🔎 Cobertura | `surface-unavailable` |
+
+> El repositorio decía «doce familias» desde la v0.1.0 mientras
+> [`docs/HEURISTICAS.md`](docs/HEURISTICAS.md) numeraba catorce. Corregido: son
+> **16**, contadas sobre `core/strings/es.js`.
 
 Cada hallazgo lleva **severidad**, **evidencia concreta** y **recomendación**.
 El veredicto global es el máximo de severidad; el puntaje es acumulativo. Los
@@ -168,6 +223,14 @@ paquetes transitivos sin contradecirse.
 El valor *es* la credencial: recogerlo convertiría el informe forense en un
 botín.
 
+**5 · La frontera de Browser Guard también es un paso de build.**
+[`scripts/check-page-guard-privacy.mjs`](scripts/check-page-guard-privacy.mjs)
+falla si algún archivo de Browser Guard usa `.value` de un campo, `innerHTML`,
+capturas de pantalla o de pestaña, rasterizado de canvas, listeners de teclado o
+pegado, `FormData`, `webRequest`, `eval` o **cualquier** sumidero de red. Y
+comprueba que el descriptor que sale de la página se filtre por una lista de
+claves declarada, que coincide con la del motor.
+
 Es el mismo principio que sostiene el «cero red» de la edición Mobile (un APK
 que no declara el permiso `INTERNET`), aplicado a una superficie distinta.
 
@@ -209,6 +272,7 @@ Más una CSP `default-src 'none'` en cada respuesta.
 | **Descargas** | Lo que entró al equipo, marcando ejecutables y transporte inseguro |
 | **Permisos** | Cámara, micrófono, ubicación y notificaciones concedidos a sitios |
 | **Almacenamiento** | Bytes y claves por origen, con proporción visual |
+| **Páginas sospechosas** | Eventos de Browser Guard: dominio real vs. reclamado, señales y puntaje **recalculado** |
 | **Navegador** | Variables del navegador + **cobertura de la captura** |
 | **Historial** | Capturas locales con veredicto y puntaje |
 | **Configuración** | Los umbrales que deciden cada severidad, editables |
@@ -228,7 +292,8 @@ rootcause-web-inspector/
 ├── core/                 ← motor de reglas: JS puro, sin red ni disco
 │   ├── models.js         ← forma del snapshot, veredicto y puntaje
 │   ├── config.js         ← umbrales, rastreadores y proveedores de correo
-│   ├── rule_engine.js    ← las 12 familias de regla
+│   ├── rule_engine.js    ← las 16 familias de regla
+│   ├── page_guard_engine.js ← Browser Guard: FUENTE CANÓNICA del motor
 │   ├── snapshot_json.js  ← export forense: JSON canónico + SHA-256
 │   ├── demo_snapshot.js  ← datos de ejemplo marcados como `demo`
 │   └── strings/          ← textos ES/EN (los ids son neutrales al idioma)
@@ -242,10 +307,15 @@ rootcause-web-inspector/
 │   ├── manifest.json     ← permisos + CSP que cierra `connect-src`
 │   ├── collectors.js     ← TODO el acceso a chrome.*, en un solo archivo
 │   ├── background.js     ← service worker: captura y envío al panel
+│   ├── page_guard_content.js    ← Browser Guard: observación estructural
+│   ├── page_guard_background.js ← Browser Guard: correlación y persistencia
+│   ├── page_guard_engine.js     ← COPIA GENERADA del motor (no editar)
+│   ├── warning.*         ← página interna de evidencia
 │   └── popup.*           ← semáforo en la barra y ajustes
-├── test/                 ← 80 tests con node:test
-├── scripts/              ← puertas de calidad, generador de iconos, CI local
-├── docs/                 ← 17 documentos
+├── test/                 ← 160 tests con node:test + fixtures manuales
+├── scripts/              ← tres puertas de calidad, sincronizador del motor,
+│                           generador de iconos, servidor de fixtures, CI local
+├── docs/                 ← 20 documentos
 ├── landing/              ← landing servida por GitHub Pages
 └── .github/workflows/    ← ci.yml · deploy-landing.yml · release-web.yml
 ```
@@ -254,9 +324,11 @@ rootcause-web-inspector/
 
 ## 🚀 Validación automática
 
-- **`ci.yml`** — sintaxis, **80 tests** y humo del CLI y del panel HTTP en una
-  matriz de **Node 20, 22 y 24**; el guardián de «solo local»; y el empaquetado
-  de la extensión verificando que **los iconos versionados coinciden con su
+- **`ci.yml`** — sintaxis, **160 tests** y humo del CLI y del panel HTTP en una
+  matriz de **Node 20, 22 y 24**; el guardián de «solo local»; la frontera de
+  privacidad de Browser Guard con su motor sincronizado (`core → extension`
+  regenerado y comparado con `git diff --exit-code`); y el empaquetado de la
+  extensión verificando que **los iconos versionados coinciden con su
   generador**.
 - **`release-web.yml`** — tag `v*` → las puertas de calidad como requisito +
   coherencia de versión (tag = `package.json` = `manifest.json`) + zips +
@@ -276,11 +348,14 @@ Guía completa → [`docs/CI_GITHUB.md`](docs/CI_GITHUB.md)
 
 - Código fuente completo: núcleo, panel, extensión MV3 y scripts
 - **Cero dependencias** de runtime y de desarrollo, verificado en CI
-- Motor de reglas con 12 familias + auditoría de la propia cobertura
-- Panel de 10 secciones con tema claro/oscuro y umbrales editables
+- Motor de reglas con 16 familias + auditoría de la propia cobertura
+- **RootCause Browser Guard**: Browser-in-the-Browser, barras falsas y dominios
+  homógrafos, con consentimiento informado y frontera de privacidad verificada
+- Panel de 12 secciones con tema claro/oscuro y umbrales editables
 - Historial local en JSON Lines y export forense con huella SHA-256
 - Cuatro guardas de seguridad del canal local, todas con test
-- **80 tests** con `node:test` y dos puertas de calidad propias
+- **160 tests** con `node:test`, **tres** puertas de calidad propias y cinco
+  fixtures manuales de Browser Guard
 - Iconos PNG generados desde código (codificador propio con `node:zlib`)
 - Documentación de arquitectura, heurísticas, amenazas, límites y operación
 - Landing en GitHub Pages y release automatizado por tag
@@ -291,6 +366,11 @@ Guía completa → [`docs/CI_GITHUB.md`](docs/CI_GITHUB.md)
 - Soporte de Firefox y Safari → [`docs/ROADMAP.md`](docs/ROADMAP.md)
 - Token entre la extensión y el panel → [`docs/LIMITACIONES.md`](docs/LIMITACIONES.md)
 - Inspección del tráfico de red — **renuncia deliberada**, ver abajo
+- Detección universal de phishing — se detectan **variantes concretas**, y se
+  dice cuáles → [`docs/DETECCION_AMENAZAS.md`](docs/DETECCION_AMENAZAS.md)
+- Listas de reputación, Safe Browsing, VirusTotal o APIs de IA — todas exigen
+  mandar a un tercero lo que estás visitando
+- Bloqueo automático de formularios o navegaciones — *diagnóstico primero*
 - Cualquier promesa que el navegador no permita cumplir a una extensión
 
 ---
@@ -309,6 +389,13 @@ Guía completa → [`docs/CI_GITHUB.md`](docs/CI_GITHUB.md)
 - **RootCause aparece en su propia lista** de extensiones con su puntaje real.
   Queda fuera de la regla para no generar ruido permanente, y su fila sigue
   visible.
+- **Browser Guard es heurístico y se equivoca en los dos sentidos.** Una ventana
+  falsa pintada entera en `canvas` puede escapar; un modal legítimo muy elaborado
+  puede marcarse. Por eso el veredicto dice *posible*, la evidencia va entera y
+  hay un botón para marcar un dominio como confiable.
+- **Browser Guard no cubre las páginas internas del navegador** ni los sitios
+  donde la extensión no puede inyectarse. Tampoco el propio panel local, que
+  está excluido a propósito.
 
 ### La renuncia deliberada
 

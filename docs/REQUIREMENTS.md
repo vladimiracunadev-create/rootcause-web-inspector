@@ -41,7 +41,7 @@ tests. El porqué está en
 ```bash
 git clone https://github.com/vladimiracunadev-create/rootcause-web-inspector.git
 cd rootcause-web-inspector
-npm run ci        # las dos puertas de calidad + los tests
+npm run ci        # las tres puertas de calidad + la sincronía del motor + los tests
 node server/cli.js --open
 ```
 

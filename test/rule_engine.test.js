@@ -16,12 +16,15 @@ import {
   cleanDomain,
   mailProviderFor,
 } from '../core/rule_engine.js';
-import { SEVERITY, VERDICT, emptySnapshot } from '../core/models.js';
+import { SEVERITY, VERDICT, emptySnapshot, SURFACES } from '../core/models.js';
 
 /** Snapshot con todas las superficies disponibles y vacias. */
 function baseSnapshot(overrides = {}) {
   const snap = emptySnapshot();
-  for (const key of ['cookies', 'mailSessions', 'extensions', 'downloads', 'sitePermissions', 'storage']) {
+  // Se recorre SURFACES, no una lista copiada: cuando el modelo gana una
+  // superficie, este helper la incluye solo y los tests no mienten diciendo
+  // que el snapshot estaba completo.
+  for (const key of SURFACES) {
     snap[key] = { available: true, reason: '', items: [] };
   }
   snap.browser.thirdPartyCookies = 'blocked';
@@ -286,10 +289,10 @@ describe('permisos de sitio, almacenamiento y variables del navegador', () => {
 // ── honestidad del diagnostico ───────────────────────────────────────────────
 
 describe('cobertura y honestidad', () => {
-  test('un snapshot sin superficies emite surface-unavailable con las seis', () => {
+  test('un snapshot sin superficies emite surface-unavailable con todas ellas', () => {
     const result = evaluate(emptySnapshot());
     const finding = find(result, 'surface-unavailable');
-    assert.equal(finding.evidence.count, 6);
+    assert.equal(finding.evidence.count, SURFACES.length);
     assert.equal(finding.severity, SEVERITY.INFO);
   });
 

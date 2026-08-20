@@ -10,6 +10,8 @@
 // "todo limpio". Esa distincion es el nucleo de la honestidad del producto.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { collectPageThreats } from './page_guard_background.js';
+
 const MAIL_PROVIDERS = [
   { id: 'gmail', label: 'Gmail', domains: ['mail.google.com', 'google.com', 'accounts.google.com'] },
   { id: 'outlook', label: 'Outlook / Microsoft', domains: ['outlook.live.com', 'outlook.office.com', 'login.microsoftonline.com'] },
@@ -326,17 +328,21 @@ export async function captureSnapshot({ downloadWindowDays = 30 } = {}) {
   const cookies = await collectCookies();
   const origins = await knownOrigins(cookies);
 
-  const [extensions, downloads, sitePermissions, storage, browser] = await Promise.all([
+  const [extensions, downloads, sitePermissions, storage, browser, pageThreats] = await Promise.all([
     collectExtensions(),
     collectDownloads(downloadWindowDays),
     collectSitePermissions(origins),
     collectStorage(),
     collectBrowser(),
+    // Browser Guard: eventos ya evaluados, no paginas visitadas. Si el usuario
+    // no activo la proteccion, la superficie llega marcada como NO disponible
+    // con ese motivo — nunca como una lista vacia que parezca "todo limpio".
+    collectPageThreats(),
   ]);
 
   return {
-    schema: 1,
-    version: chrome.runtime?.getManifest?.().version ?? '0.1.0',
+    schema: 2,
+    version: chrome.runtime?.getManifest?.().version ?? '0.2.0',
     capturedAt: new Date().toISOString(),
     source: 'extension',
     browser,
@@ -346,5 +352,6 @@ export async function captureSnapshot({ downloadWindowDays = 30 } = {}) {
     downloads,
     sitePermissions,
     storage,
+    pageThreats,
   };
 }

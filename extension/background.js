@@ -9,15 +9,43 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { captureSnapshot } from './collectors.js';
+import {
+  PAGE_GUARD_DEFAULTS,
+  clearEvents,
+  getPageGuardSettings,
+  handlePageGuardReport,
+  pageGuardState,
+  setPageGuardSettings,
+  syncPageGuardListeners,
+  trustHost,
+} from './page_guard_background.js';
+import { PAGE_GUARD_LEVEL } from './page_guard_engine.js';
 
 const DEFAULTS = {
   port: 7317,
   autoCapture: true,
   intervalMinutes: 30,
   downloadWindowDays: 30,
+  ...PAGE_GUARD_DEFAULTS,
 };
 
 const ALARM = 'rootcause-auto-capture';
+
+/**
+ * Un evento critico de Browser Guard dispara una captura completa para que el
+ * panel se entere sin que el usuario tenga que pulsar nada.
+ *
+ * Con debounce, y por el MISMO canal de siempre (`POST 127.0.0.1/api/snapshot`).
+ * No se abre un canal nuevo, no se inventa una API y no aparece un destino de
+ * red que no existiera antes.
+ */
+const CAPTURE_DEBOUNCE_MS = 4000;
+let captureTimer = null;
+
+function scheduleCapture() {
+  clearTimeout(captureTimer);
+  captureTimer = setTimeout(() => { captureAndSend(); }, CAPTURE_DEBOUNCE_MS);
+}
 
 // ── configuracion local de la extension ──────────────────────────────────────
 
@@ -112,16 +140,18 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 
 chrome.runtime.onInstalled.addListener(async () => {
   await syncAlarm(await getSettings());
+  await syncPageGuardListeners();
   await paintBadge(null);
 });
 
 chrome.runtime.onStartup.addListener(async () => {
   await syncAlarm(await getSettings());
+  await syncPageGuardListeners();
 });
 
 // ── mensajes del popup ───────────────────────────────────────────────────────
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   (async () => {
     switch (message?.type) {
       case 'capture':
@@ -136,6 +166,40 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       case 'set-settings':
         sendResponse(await setSettings(message.patch ?? {}));
         break;
+
+      // ── Browser Guard ─────────────────────────────────────────────────────
+      //
+      // `page-guard/enabled` es lo PRIMERO que pregunta cada content script al
+      // arrancar. Si la respuesta es `false`, ese frame no instala observadores
+      // y no mira el DOM.
+      case 'page-guard/enabled':
+        sendResponse({ enabled: (await getPageGuardSettings()).pageGuardEnabled === true });
+        break;
+
+      case 'page-guard/report': {
+        const result = await handlePageGuardReport(message, sender);
+        if (result?.level === PAGE_GUARD_LEVEL.CRITICAL) scheduleCapture();
+        sendResponse(result);
+        break;
+      }
+
+      case 'page-guard/state':
+        sendResponse(await pageGuardState(message.tabId));
+        break;
+
+      case 'page-guard/set':
+        sendResponse(await setPageGuardSettings(message.patch ?? {}));
+        break;
+
+      case 'page-guard/trust':
+        sendResponse(await trustHost(message.host));
+        break;
+
+      case 'page-guard/clear':
+        await clearEvents();
+        sendResponse({ cleared: true });
+        break;
+
       default:
         sendResponse({ error: 'unknown-message' });
     }

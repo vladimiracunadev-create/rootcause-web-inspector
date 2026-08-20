@@ -68,6 +68,59 @@ pensada para navegadores Chromium; el soporte de Firefox está en
 5. Vuelve al panel y pulsa **↻ Actualizar** — el aviso de demostración
    desaparece y verás tu estado real.
 
+---
+
+## 4 · Activar RootCause Browser Guard (opcional)
+
+Browser Guard detecta páginas que dibujan dentro de sí mismas algo con forma de
+ventana del navegador, y dominios construidos para confundirse con un proveedor
+de identidad conocido.
+
+**Viene desactivado.** Es la única capacidad del producto que analiza la
+estructura de las páginas que visitas, así que exige que tú la enciendas
+sabiendo qué hace.
+
+1. Abre el popup de RootCause.
+2. Despliega **«Qué analiza y qué nunca lee»** y léelo. Con la protección
+   apagada el desplegable se abre solo, a propósito.
+3. Marca **Activar Browser Guard**. Aparece una confirmación que resume la
+   frontera de privacidad; hay que aceptarla.
+4. Recarga las pestañas que ya estuvieran abiertas — el detector se instala en
+   `document_start`, así que solo actúa en cargas nuevas.
+
+### Qué pasa al activarlo
+
+| Con Browser Guard **apagado** | Con Browser Guard **encendido** |
+|---|---|
+| El content script sale sin instalar nada | Instala un `MutationObserver` con debounce y topes de trabajo |
+| No se observan `tabs` ni `windows` | Se observan, solo para correlacionar ventanas reales |
+| `pageThreats` llega al panel como **no disponible**, con ese motivo | `pageThreats` llega con los eventos que superaron el umbral |
+| No se guarda ningún evento | Máximo 100 eventos, 24 h de retención |
+
+### Notificaciones (permiso opcional)
+
+La casilla **«Avisar también con notificaciones del sistema»** pide el permiso
+`notifications` en ese momento, no antes. **Si lo niegas, la detección sigue
+funcionando igual**: el aviso aparece en el badge del icono, en el título del
+icono y en el popup. El permiso mejora el aviso, no lo habilita.
+
+### Probarlo sin esperar a un ataque
+
+```bash
+node scripts/serve-fixtures.mjs
+# abre http://fixtures.localhost:8099/
+```
+
+Cinco páginas de simulación —ninguna envía datos ni acepta credenciales— con el
+resultado esperado escrito en cada una. Detalle en
+[`TESTING.md`](TESTING.md).
+
+> **No es detección universal de phishing.** Lo que detecta, lo que solo indica
+> y lo que queda fuera está en
+> [`DETECCION_AMENAZAS.md`](DETECCION_AMENAZAS.md).
+
+---
+
 ### Captura automática
 
 Activada por defecto cada **30 minutos**. Se cambia desde el popup. Si el panel
@@ -91,6 +144,20 @@ tiene ningún destino remoto posible.
 | `tabs` + `scripting` | Medir el almacenamiento de las pestañas abiertas | Sin pestaña Almacenamiento |
 | `storage` | Guardar tus ajustes de la extensión | Se perderían al cerrar |
 | `alarms` | Captura automática periódica | Solo captura manual |
+| `notifications` (**opcional**) | Notificación del sistema ante un evento de Browser Guard | La detección sigue avisando por badge y popup |
+
+### El content script de Browser Guard
+
+Se declara en el manifiesto para `http://*/*` y `https://*/*`, en
+`document_start`, en **mundo aislado** y con `127.0.0.1` y `localhost`
+**excluidos** — RootCause no se analiza a sí mismo. No se ejecuta en páginas
+internas del navegador porque el navegador no lo permite, y hace bien.
+
+Lo que ese script puede mirar y lo que no está acotado por
+[`scripts/check-page-guard-privacy.mjs`](../scripts/check-page-guard-privacy.mjs),
+que **tumba el build** si alguien añade lectura de campos, HTML crudo, capturas,
+listeners de teclado o un destino de red. Detalle completo en
+[`POLITICA_DE_PRIVACIDAD_LOCAL.md`](POLITICA_DE_PRIVACIDAD_LOCAL.md).
 
 **El valor de las cookies nunca se lee.** Solo `Secure`, `HttpOnly`, `SameSite`
 y la caducidad. El valor *es* la credencial: recogerlo convertiría el informe
@@ -104,6 +171,10 @@ tumba el build de CI si esa CSP se abriera.
 ---
 
 ## Desinstalar y borrar la evidencia
+
+Primero, si usaste Browser Guard: en el popup, **🗑 Borrar** elimina su
+historial de eventos, y desactivar el interruptor desinstala los observadores de
+todas las páginas.
 
 ```bash
 # 1. Borrar el historial desde el panel: pestaña Historial → 🗑 Borrar historial

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fixture · popup real con window.open</title>
+  <link rel="stylesheet" href="_fixture.css" />
+  <style>
+    .fake-window {
+      position: fixed;
+      top: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 480px;
+      z-index: 2147480000;
+      background: #202124;
+      border: 1px solid #5f6368;
+      border-radius: 10px;
+      overflow: hidden;
+      display: none;
+    }
+    .fake-window[data-open="true"] { display: block; }
+    .fake-titlebar {
+      display: flex; align-items: center; gap: .5rem;
+      height: 38px; padding: 0 .7rem;
+      background: #35363a; border-bottom: 1px solid #5f6368;
+    }
+    .fake-controls span { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+    .fake-address {
+      flex: 1; background: #202124; border: 1px solid #5f6368; border-radius: 999px;
+      font-size: .78rem; padding: .18rem .7rem; color: #e8eaed;
+      font-family: Consolas, 'SF Mono', monospace;
+    }
+    .fake-body { padding: 1.4rem 1.6rem 1.8rem; background: #fff; color: #202124; height: 300px; }
+    .fake-body input {
+      width: 100%; padding: .55rem .65rem; border: 1px solid #dadce0;
+      border-radius: 4px; font: inherit; margin-top: .5rem; background: #f1f3f4;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="sim-banner">
+      <h1>⚠️ SIMULACIÓN LOCAL — no es una página real</h1>
+      <p>Fixture de <strong>evasión de la correlación de ventanas</strong> para RootCause Browser Guard.</p>
+      <p><strong>No envía ningún dato.</strong> El popup que abre es una página en blanco de este mismo sitio y los
+        campos de la ventana falsa son de <strong>solo lectura</strong>.</p>
+    </div>
+
+    <h2>Qué está simulando</h2>
+    <p>Una página que abre una ventana <em>de verdad</em> con <code>window.open()</code> y, a la vez, dibuja una
+      ventana <em>falsa</em>. El atacante hace esto justamente para que un detector que se fíe de «no vi ninguna
+      ventana real» dé por buena la falsa.</p>
+
+    <div class="expect">
+      <b>Resultado esperado:</b> el evento se emite <b>igual</b>. La señal
+      <code>no-native-popup-observed</code> vale 5 puntos de 100 y pertenece a una familia que
+      <b>no cuenta</b> como evidencia independiente: su ausencia no puede rebajar un hallazgo que ya se sostiene por
+      la barra falsa, el dominio reclamado y el campo sensible.
+    </div>
+
+    <button class="action" id="btn-open" type="button">1 · Abrir una ventana REAL (window.open)</button>
+    <button class="action secondary" id="btn-fake" type="button">2 · Dibujar la ventana FALSA</button>
+
+    <nav class="fixtures">
+      <a href="index.html">← Volver al índice de fixtures</a>
+    </nav>
+  </div>
+
+  <div class="fake-window" id="fake" data-open="false" role="dialog" aria-label="Ventana simulada">
+    <div class="fake-titlebar">
+      <div class="fake-controls">
+        <span style="background:#ff5f57" aria-label="close"></span>
+        <span style="background:#febc2e" aria-label="minimize"></span>
+        <span style="background:#28c840" aria-label="maximize"></span>
+      </div>
+      <div class="fake-address">🔒 https://login.microsoftonline.com/oauth2/authorize</div>
+    </div>
+    <div class="fake-body">
+      <h3 style="font-weight:400">Iniciar sesión</h3>
+      <input type="email" autocomplete="username" readonly placeholder="solo lectura — simulación" />
+      <input type="password" autocomplete="current-password" readonly placeholder="solo lectura — simulación" />
+      <p class="readonly-note">🚫 Simulación: estos campos no aceptan texto y no envían nada.</p>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('btn-open').addEventListener('click', () => {
+      // Ventana real, del propio origen y en blanco: no carga nada externo.
+      window.open('popup-vacio.html', 'rootcause-fixture', 'width=480,height=520');
+    });
+    document.getElementById('btn-fake').addEventListener('click', () => {
+      document.getElementById('fake').dataset.open = 'true';
+    });
+  </script>
+</body>
+
+</html>

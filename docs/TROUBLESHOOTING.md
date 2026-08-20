@@ -149,6 +149,47 @@ Correcto: **cero dependencias**. No hay nada que instalar.
 Node interpreta esa ruta como módulo. Usa `node --test` (autodescubre) o apunta
 al archivo: `node --test test/rule_engine.test.js`.
 
+### `check-page-guard-privacy.mjs` falla tras un cambio mío
+
+Es la puerta que protege la frontera de privacidad de Browser Guard. Lee el
+mensaje: dice el archivo, la línea y qué API prohibida apareció. Los motivos
+habituales:
+
+- Se usó `.value`, `innerHTML`, `FormData`, un listener de teclado o pegado, o
+  una captura de pantalla en un archivo de Browser Guard. **No hay excepción**:
+  se busca otra forma de obtener la señal, o la señal no entra.
+- Se añadió una clave al descriptor del content script sin añadirla también a
+  `PAGE_GUARD_DESCRIPTOR_KEYS` en `core/page_guard_engine.js`. Las dos listas
+  tienen que coincidir.
+- Se dejó una lectura de `textContent` sin acotar con
+  `.slice(0, LIMITS.maxHeaderTextChars)`.
+
+### `sync-page-guard.mjs --check` dice que el motor está desincronizado
+
+Alguien editó `extension/page_guard_engine.js`, que es una **copia generada**.
+La solución **no** es editar la copia:
+
+```bash
+node scripts/sync-page-guard.mjs   # regenera desde core/
+git diff -- extension/page_guard_engine.js
+```
+
+Si el diff enseña cambios que no reconoces, es que tu edición estaba en el
+archivo equivocado: llévala a `core/page_guard_engine.js` y vuelve a regenerar.
+
+### Browser Guard no detecta nada en el fixture BitB
+
+Por orden de probabilidad:
+
+1. **No está activado.** Viene desactivado a propósito. Actívalo en el popup.
+2. **La pestaña se cargó antes de activarlo.** El detector se instala en
+   `document_start`: recarga la página.
+3. **Estás abriendo el fixture en `127.0.0.1` o en `localhost`.** El content
+   script excluye el origen del panel local. Usa
+   `http://fixtures.localhost:8099/`, que sirve `node scripts/serve-fixtures.mjs`.
+4. **Estás abriendo el archivo con `file://`.** El content script solo se
+   inyecta en `http` y `https`.
+
 ### `check-local-only.mjs` falla tras un cambio mío
 
 Está haciendo su trabajo. Lee el mensaje: normalmente es una URL remota literal

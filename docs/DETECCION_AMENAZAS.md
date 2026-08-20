@@ -21,7 +21,7 @@ superficie del navegador puede ser el primer indicio de que algo ocurre.**
 | Sesión olvidada abierta en equipo compartido o prestado | ✅ | `mail-session-open` (informativo, con recomendación de cierre) |
 | Robo de cookies por script en la página (XSS) | 🟡 | Ve qué cookies **no** son `HttpOnly` (las expuestas a scripts); no detecta el XSS |
 | Cookie robada y reutilizada desde otra máquina | ❌ | Requiere telemetría del lado del servicio |
-| Phishing de credenciales | ❌ | Fuera de alcance: no analiza contenido de páginas |
+| Phishing de credenciales, en general | ❌ | Sigue fuera de alcance. Ver la sección de Browser Guard más abajo: se detectan **variantes concretas**, no el phishing como categoría |
 
 ## Extensiones maliciosas
 
@@ -71,6 +71,73 @@ cubrir a la otra.
 | Notificaciones abusivas o de phishing | ✅ | `site-permission-notifications` (informativo) |
 | Sitio con la cámara **activa ahora mismo** | ❌ | El navegador ya lo indica con su propio icono; RootCause no duplica eso |
 | Permiso concedido a un sitio del que no queda rastro | ❌ | El navegador no permite enumerar → [`LIMITACIONES.md`](LIMITACIONES.md) |
+
+## Páginas que simulan una ventana del navegador — RootCause Browser Guard
+
+Esta es la capacidad nueva de la v0.2.0, y la que más fácil sería vender de más.
+Así que primero lo que **no** es:
+
+> **RootCause Browser Guard no es detección universal de phishing.** No consulta
+> ninguna lista de reputación, no sabe si un dominio es nuevo, no ve campañas y
+> no puntúa la "confianza" de un sitio. Detecta **estructuras concretas** y
+> **nombres de dominio concretos**, y nada más.
+
+### ✅ Detectado heurísticamente
+
+| Variante | Qué la delata |
+|---|---|
+| **Browser-in-the-Browser** con señales combinadas | Un overlay que dibuja barra de direcciones + afirma otro dominio + pide credencial. Es `browser-in-browser-suspected`, y el crítico exige **tres familias de evidencia independientes** |
+| Barra de direcciones falsa dibujada dentro de la página | La franja superior tiene forma de barra y contiene un hostname visible |
+| Diferencia entre el dominio que la ventana afirma y el real de la pestaña | El dominio real lo pone el service worker desde `sender.tab.url`; la página no puede falsearlo |
+| Contraseña, OTP o datos de pago **dentro** de esa ventana simulada | Por el **tipo** del campo (`type=password`, `autocomplete="one-time-code"`, `cc-*`), nunca por su contenido |
+| Controles que imitan cerrar / minimizar / maximizar | Atributos, clases y glifos del marco de ventana |
+
+### ✅ Detectado localmente, sin red
+
+| Variante | Qué la delata |
+|---|---|
+| Dominio **homógrafo** de un proveedor protegido | Punycode decodificado + confusables plegados: `xn--ggle-55da.com` → `gооgle.com` → `google.com` |
+| Dominio con **mezcla de alfabetos** dentro de una misma etiqueta | Latino + cirílico o griego mezclados donde no toca |
+| Dominio con **Punycode** cerca de una marca protegida | `xn--…` más distancia tipográfica corta contra la marca |
+| **Marca ajena reutilizada** como etiqueta | `secure-paypal.net`, `microsoft-login.com`, `accounts.google.com.evil.net` |
+| Dominio **tipográficamente parecido** a uno protegido | `goggle.com`, `githube.com`, `paypa1.com` |
+
+### 🟡 Solo genera indicio
+
+| Situación | Por qué no basta |
+|---|---|
+| No haberse observado un popup real del navegador | Una página puede abrir una ventana real **solo** para evadir la correlación. Vale 5 puntos y su familia **no cuenta** como evidencia independiente |
+| Un `canvas` o una imagen ocupando la franja de la supuesta barra | Dice "esto está pintado, no puedo leerlo". No acusa a nadie |
+| Un overlay ajeno sin campos sensibles | Llega a `warning`, nunca a `critical` |
+| Un dominio tipográficamente parecido, a secas | 35 puntos de 100: no alcanza el umbral de advertencia por sí solo |
+
+### ❌ Fuera de alcance
+
+| Qué | Por qué |
+|---|---|
+| **Phishing genérico sin señales observables** | Un sitio de phishing en su propio dominio, con su propia página y sin ventana simulada, no tiene nada estructural que lo delate. RootCause **no lo detecta** |
+| **BitB dibujado entero en `canvas` o en una imagen** | Sin nodos del DOM que inspeccionar, no hay estructura que evaluar. Leer ese dominio exigiría rasterizar y aplicar OCR — es decir, mirar el contenido visual de tus páginas. Esa línea no se cruza. Fixture demostrativo: `test/fixtures/page-guard/canvas-no-detectable.html` |
+| **Páginas internas del navegador** (`chrome://`, la Web Store, `view-source:`) | El navegador no permite inyectar content scripts ahí, y está bien que no lo permita |
+| **Sitios donde la extensión no tiene permiso de inyección** | Sin inyección no hay observación. Se dice, no se finge un cero |
+| **Reputación global, antigüedad del dominio, campañas nuevas** | Todo eso exige consultar un servicio externo. RootCause **no hace ni una petición saliente**, y esa renuncia es anterior a esta funcionalidad |
+| **Un proveedor de identidad que no esté en la lista protegida** | La lista es corta, local y revisable a propósito. Lo que no está, no se compara |
+| **Cualquier intervención** | No se bloquean formularios, no se cierran pestañas, no se modifica la página. *Diagnóstico primero, intervención después* |
+
+### Lo que hace que estas detecciones sean creíbles
+
+- El **dominio real nunca lo declara la página**: lo pone el service worker
+  desde `sender.tab.url`. Confiar en el origen que una página declara sobre sí
+  misma sería confiar en el sospechoso.
+- El **puntaje se recalcula** en el core desde las señales. Un snapshot editado
+  a mano no puede inflar ni apagar un hallazgo.
+- La **advertencia no se dibuja dentro de la página atacante**: vive en el
+  badge, el popup, la notificación opcional y la página interna `warning.html`.
+  Pedirle al atacante que aloje el aviso que le acusa no tendría sentido.
+- Las restricciones contra falsos positivos tienen **test propio**, y el
+  repositorio incluye fixtures de casos legítimos que **no** deben disparar
+  nada.
+
+---
 
 ## Amenazas contra el propio equipo
 

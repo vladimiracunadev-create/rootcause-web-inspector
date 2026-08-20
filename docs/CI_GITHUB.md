@@ -21,7 +21,8 @@ flowchart TB
 | Paso | Qué comprueba |
 |---|---|
 | `check-syntax.mjs` | Sintaxis de todo `.js`/`.mjs`, JSON válido, sin `console.log` ni `debugger` |
-| `node --test` | La suite completa |
+| `node --test` | La suite completa (160 tests) |
+| `node --test test/page_guard_engine.test.js` | Humo aislado de Browser Guard: si se rompe, se sabe sin leer el resto |
 | `cli.js --check` | Humo: evaluar el snapshot de demostración sin levantar servidor |
 | Humo HTTP | Levanta el panel en el puerto 7399, consulta `/api/health` y `/`, y lo mata |
 
@@ -72,11 +73,30 @@ nadie sabe de dónde salió — justo lo que este producto critica.
 
 ---
 
+### Job `page-guard` — la frontera de privacidad, comprobada
+
+Browser Guard es la primera capacidad que mira la **estructura** de las páginas
+que visitas. Eso obliga a convertir la promesa en un paso de build:
+
+| Paso | Qué comprueba |
+|---|---|
+| `check-page-guard-privacy.mjs` | Ni `.value`, ni HTML crudo, ni capturas, ni rasterizado de canvas, ni listeners de teclado/pegado, ni `FormData`, ni `webRequest`, ni `eval`, ni un solo destino de red. Además, que el descriptor que sale de la página se filtre por una lista de claves declarada que **coincide** con la del motor |
+| `sync-page-guard.mjs` + `git diff --exit-code` | Que `extension/page_guard_engine.js` siga siendo una copia exacta de `core/page_guard_engine.js` |
+
+Lo segundo importa más de lo que parece: la extensión necesita el motor para
+advertir en el acto, y MV3 **no permite importar** fuera de la raíz de la
+extensión. Si las dos copias divergieran, el panel y la advertencia del
+navegador dirían cosas distintas sobre el mismo evento. Es el mismo principio
+que ya se aplicaba a los iconos PNG: se versionan, pero se generan desde código.
+
+---
+
 ## `release-web.yml` — al empujar un tag `v*`
 
 Orden deliberado: **las puertas de calidad corren ANTES de empaquetar.**
 
-1. `check-syntax.mjs` · `check-local-only.mjs` · `node --test`
+1. `check-syntax.mjs` · `check-local-only.mjs` · `check-page-guard-privacy.mjs` ·
+   `sync-page-guard.mjs --check` · `node --test`
 2. **Coherencia de versión**: el tag, `package.json` y
    `extension/manifest.json` tienen que decir lo mismo. Si no, el release para.
 3. Empaqueta los artefactos (tabla abajo).

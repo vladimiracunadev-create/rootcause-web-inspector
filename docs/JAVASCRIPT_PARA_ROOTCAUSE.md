@@ -26,7 +26,7 @@ se escribe la otra mitad?**
 El factor decisivo: **el motor de reglas se comparte literalmente**. El mismo
 `core/rule_engine.js` lo importa el servidor y lo importa el panel del
 navegador. Sin FFI, sin puente, sin duplicar la tabla de hallazgos. En Rust o
-Python eso habría sido dos implementaciones de las mismas 12 reglas — y dos
+Python eso habría sido dos implementaciones de las mismas 16 reglas — y dos
 implementaciones divergen siempre.
 
 ---

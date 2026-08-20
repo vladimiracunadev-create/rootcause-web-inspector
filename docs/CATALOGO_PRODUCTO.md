@@ -13,7 +13,7 @@ ocurriendo.** Lo que cambia en cada edición es *dónde* se mira.
 | **Superficie** | El sistema operativo | El dispositivo móvil | El navegador |
 | **Stack** | Rust | Flutter (Dart + Kotlin/Swift) | JavaScript + Node, cero deps |
 | **Interfaz** | GUI nativa + CLI | App Android/iOS | Panel local en `127.0.0.1` |
-| **Qué observa** | CPU, disco, memoria, red, procesos, autoarranque, servicios, ETW/WPR | Memoria, almacenamiento, batería, permisos de apps, root/jailbreak | Cookies, sesiones de correo, extensiones, descargas, permisos de sitio, almacenamiento |
+| **Qué observa** | CPU, disco, memoria, red, procesos, autoarranque, servicios, ETW/WPR | Memoria, almacenamiento, batería, permisos de apps, root/jailbreak | Cookies, sesiones de correo, extensiones, descargas, permisos de sitio, almacenamiento y páginas que simulan una ventana del navegador |
 | **Persistencia** | SQLite | JSON Lines en el sandbox | JSON Lines en `~/.rootcause-web` |
 | **Telemetría** | Cero | Cero (sin permiso `INTERNET`) | Cero (solo loopback) |
 | **Repositorio** | [rootcause-windows-inspector](https://github.com/vladimiracunadev-create/rootcause-windows-inspector) | [rootcause-mobile-inspector](https://github.com/vladimiracunadev-create/rootcause-mobile-inspector) | [rootcause-web-inspector](https://github.com/vladimiracunadev-create/rootcause-web-inspector) |
@@ -32,6 +32,8 @@ ocurriendo.** Lo que cambia en cada edición es *dónde* se mira.
 | ¿Qué extensión de mi navegador puede leer mis cookies? | 🌐 Web |
 | ¿Tengo el correo abierto con cookies inseguras? | 🌐 Web |
 | ¿Qué ejecutables entraron a mi equipo por el navegador? | 🌐 Web |
+| ¿Esta "ventana de Google" que me pide la contraseña es de verdad? | 🌐 Web |
+| ¿Este dominio se parece sospechosamente al de mi banco o mi proveedor? | 🌐 Web |
 | ¿Qué hizo ese ejecutable **después** de abrirse? | 🖥 Windows |
 
 Esa última fila es la costura importante: **el navegador ve qué entró; el

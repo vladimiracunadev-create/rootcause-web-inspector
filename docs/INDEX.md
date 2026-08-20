@@ -16,8 +16,8 @@
 |---|---|
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Las tres piezas (extensión · núcleo · panel) y por qué están separadas |
 | [`JAVASCRIPT_PARA_ROOTCAUSE.md`](JAVASCRIPT_PARA_ROOTCAUSE.md) | Por qué JavaScript sin dependencias (y no TypeScript, React o Electron) |
-| [`HEURISTICAS.md`](HEURISTICAS.md) | Especificación exacta de las 12 reglas: umbral, severidad y evidencia |
-| [`TESTING.md`](TESTING.md) | Estrategia de tests, cobertura por archivo y puertas de calidad |
+| [`HEURISTICAS.md`](HEURISTICAS.md) | Especificación exacta de las 16 reglas: umbral, severidad y evidencia |
+| [`TESTING.md`](TESTING.md) | Estrategia de tests, los 18 casos de Browser Guard, fixtures manuales y puertas de calidad |
 | [`REQUIREMENTS.md`](REQUIREMENTS.md) | Requisitos para usar el producto y para desarrollarlo |
 | [`COMMANDS.md`](COMMANDS.md) | Referencia de comandos: CLI, scripts del repo, API HTTP y gh |
 | [`CI_GITHUB.md`](CI_GITHUB.md) | Workflows de CI/CD, pinneo a SHA y réplica local |

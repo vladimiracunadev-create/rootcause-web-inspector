@@ -9,18 +9,26 @@
 // Mobile (Dart), portado a la superficie que importa aqui: lo que el navegador
 // guarda, lo que deja entrar y lo que deja salir.
 //
-// Doce familias de regla. Ninguna promete mas de lo que la evidencia sostiene.
+// Dieciseis familias de regla. Ninguna promete mas de lo que la evidencia
+// sostiene, y las dos de Browser Guard son explicitamente HEURISTICAS: dicen
+// "posible", no "confirmado", y declaran en que se apoyan.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { SEVERITY, makeFinding, summarize, normalizeSnapshot, SURFACES } from './models.js';
 import {
   resolveConfig,
+  pageGuardThresholdsFrom,
   MAIL_PROVIDERS,
   TRACKER_DOMAINS,
   RISKY_EXTENSION_PERMISSIONS,
   DANGEROUS_SITE_PERMISSIONS,
   EXECUTABLE_EXTENSIONS,
 } from './config.js';
+import {
+  PAGE_GUARD_KINDS,
+  PAGE_GUARD_LEVEL,
+  scorePageGuardSignals,
+} from './page_guard_engine.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -380,6 +388,58 @@ function ruleBrowserSurface(snapshot, cfg, findings) {
   }
 }
 
+/**
+ * 15 y 16 · Browser Guard — paginas que simulan una ventana del navegador y
+ * dominios que imitan a un proveedor de identidad protegido.
+ *
+ * El core NUNCA confia en el puntaje que manda la extension: lo RECALCULA
+ * desde las señales con `scorePageGuardSignals()`. Un emisor manipulado que
+ * mande `score: 100` con una sola señal debil sale con el puntaje que le toca.
+ */
+function rulePageThreats(snapshot, cfg, findings) {
+  const surface = snapshot.pageThreats;
+  if (!surface.available) return;
+
+  const thresholds = pageGuardThresholdsFrom(cfg);
+
+  // Se reevalua evento a evento y se descarta lo que no llega a advertencia.
+  const scored = surface.items
+    .map((event) => ({ event, ...scorePageGuardSignals(event.signals, thresholds) }))
+    .filter((e) => e.level !== PAGE_GUARD_LEVEL.NONE);
+
+  for (const kind of [PAGE_GUARD_KINDS.BROWSER_IN_BROWSER, PAGE_GUARD_KINDS.LOOKALIKE_DOMAIN]) {
+    const group = scored.filter((e) => e.event.kind === kind);
+    if (group.length === 0) continue;
+
+    const worst = group.reduce((a, b) => (b.score > a.score ? b : a));
+    const critical = group.some((e) => e.level === PAGE_GUARD_LEVEL.CRITICAL);
+
+    findings.push(makeFinding({
+      id: kind,
+      severity: critical ? SEVERITY.CRITICAL : SEVERITY.WARNING,
+      surface: 'pageThreats',
+      subjects: [...new Set(group.map((e) => e.event.actualHost))].slice(0, 10),
+      evidence: {
+        count: group.length,
+        maxScore: worst.score,
+        confidence: worst.confidence,
+        thresholdWarning: thresholds.warning,
+        thresholdCritical: thresholds.critical,
+        families: [...new Set(group.flatMap((e) => e.families))].sort(),
+        signals: [...new Set(group.flatMap((e) => e.signals))].sort(),
+        detector: worst.event.detector ?? 0,
+        detection: 'heuristica',
+        detail: group.slice(0, 5).map((e) => {
+          const claimed = e.event.claimedHosts?.length
+            ? ` dice ser ${e.event.claimedHosts.join(', ')}`
+            : ' sin dominio declarado en la ventana';
+          return `${e.event.actualHost}${claimed} — ${e.score}/100 · confianza ${e.confidence}`;
+        }),
+      },
+    }));
+  }
+}
+
 function ruleSurfaceAvailability(snapshot, cfg, findings) {
   // Un diagnostico parcial que se presenta como completo es peor que no
   // diagnosticar. Si una superficie no se pudo leer, se dice — y el veredicto
@@ -406,6 +466,7 @@ const RULES = [
   ruleDownloads,
   ruleSitePermissions,
   ruleStorage,
+  rulePageThreats,
   ruleBrowserSurface,
   ruleSurfaceAvailability,
 ];

@@ -11,9 +11,10 @@
 // evidencia seria un chiste. Todo pasa por textContent.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { findingText, UI } from '/core/strings/es.js';
+import { findingText, PAGE_GUARD, UI } from '/core/strings/es.js';
 import { cleanDomain, extensionRiskScore, isExecutableFile, isTrackerDomain } from '/core/rule_engine.js';
-import { VERDICT_LIGHT } from '/core/models.js';
+import { VERDICT_LIGHT, SURFACES, SCHEMA_VERSION } from '/core/models.js';
+import { scorePageGuardSignals } from '/core/page_guard_engine.js';
 
 const state = {
   status: null,
@@ -139,6 +140,7 @@ function render() {
   renderDownloads();
   renderPermissions();
   renderStorage();
+  renderPageThreats();
   renderBrowser();
   renderHistory();
   renderConfig();
@@ -148,7 +150,7 @@ function render() {
   $('captured-at').textContent = state.status
     ? `Captura: ${fmtDate(state.status.snapshot.capturedAt)} · origen: ${source}`
     : 'Sin captura';
-  const version = `v${state.status?.version ?? '0.1.0'}`;
+  const version = `v${state.status?.version ?? '0.2.0'}`;
   $('foot-version').textContent = version;
   $('about-version').textContent = version;
 }
@@ -212,6 +214,12 @@ function renderMetrics() {
     { label: 'Ejecutables descargados', value: execs, note: 'entraron por el navegador', available: snap.downloads.available },
     { label: 'Permisos de sensor', value: sensors, note: 'cámara · micrófono · ubicación', available: snap.sitePermissions.available },
     { label: 'Orígenes con datos', value: (snap.storage.items ?? []).length, note: 'almacenamiento local', available: snap.storage.available },
+    {
+      label: 'Páginas sospechosas',
+      value: (snap.pageThreats?.items ?? []).length,
+      note: 'ventanas falsas y dominios parecidos',
+      available: snap.pageThreats?.available === true,
+    },
   ];
 
   for (const m of metrics) {
@@ -486,6 +494,105 @@ function renderStorage() {
   );
 }
 
+/**
+ * Páginas sospechosas — RootCause Browser Guard.
+ *
+ * El puntaje se RECALCULA aquí desde las señales con el mismo motor que usa la
+ * extensión. El número que venga en el evento se ignora: si alguien edita un
+ * snapshot a mano y pone `score: 100`, la tabla enseña el puntaje de verdad.
+ */
+function renderPageThreats() {
+  const host = clear($('pagethreats-table'));
+  const surface = state.status?.snapshot?.pageThreats;
+  if (!surface) return;
+
+  if (!surface.available) {
+    // Un snapshot del esquema 1 no "falló": es que esta superficie no existía.
+    // Decirlo es la diferencia entre un diagnóstico parcial y uno mentiroso.
+    const schema = state.status?.snapshot?.schema ?? SCHEMA_VERSION;
+    host.append(
+      el('div', {
+        cls: 'empty',
+        children: [
+          el('strong', { text: schema < SCHEMA_VERSION ? 'Captura anterior a esta superficie' : 'Superficie no disponible' }),
+          el('span', {
+            text: schema < SCHEMA_VERSION
+              ? `Esta captura usa el esquema ${schema} y Browser Guard llegó en el esquema ${SCHEMA_VERSION}. No es que no se detectara nada: es que todavía no se miraba. Motivo declarado: ${surface.reason || 'sin datos'}.`
+              : `Motivo: ${surface.reason || 'sin datos'}. Activa «Protección contra páginas falsas» en el popup de la extensión para que esta superficie se lea.`,
+          }),
+        ],
+      }),
+    );
+    return;
+  }
+
+  const thresholds = {
+    warning: state.config?.pageGuardWarningScore,
+    critical: state.config?.pageGuardCriticalScore,
+    minFamiliesWarning: state.config?.pageGuardMinFamiliesWarning,
+    minFamiliesCritical: state.config?.pageGuardMinFamiliesCritical,
+  };
+
+  const rows = surface.items
+    .slice()
+    .sort((a, b) => Date.parse(b.observedAt ?? 0) - Date.parse(a.observedAt ?? 0))
+    .map((event) => {
+      const scored = scorePageGuardSignals(event.signals, thresholds);
+      const text = findingText(event.kind);
+      return [
+        fmtDate(event.observedAt),
+        event.actualHost ?? '—',
+        (event.claimedHosts ?? []).join(', ') || '—',
+        el('div', {
+          children: [
+            el('div', { text: text.title }),
+            el('div', { cls: 'metric-note', text: event.kind }),
+          ],
+        }),
+        el('div', {
+          children: [
+            el('div', { text: `${scored.score}/100` }),
+            bar(scored.score / 100),
+          ],
+        }),
+        scored.level === 'critical'
+          ? pill(`crítico · ${PAGE_GUARD.confidence[scored.confidence] ?? scored.confidence}`, 'bad')
+          : scored.level === 'warning'
+            ? pill(`advertencia · ${PAGE_GUARD.confidence[scored.confidence] ?? scored.confidence}`, 'warn')
+            : pill('sin advertencia', 'ok'),
+        el('ul', {
+          cls: 'finding-evidence',
+          children: (scored.signals ?? []).map((signal) =>
+            el('li', { text: PAGE_GUARD.signals[signal] ?? signal }),
+          ),
+        }),
+        el('div', {
+          children: [
+            el('div', { text: PAGE_GUARD.recommendation }),
+            el('div', { cls: 'metric-note', text: PAGE_GUARD.heuristicNotice }),
+          ],
+        }),
+      ];
+    });
+
+  host.append(
+    table(
+      [
+        { label: 'Fecha' },
+        { label: 'Dominio real', cls: 'mono' },
+        { label: 'Dominio reclamado', cls: 'mono' },
+        { label: 'Tipo de detección' },
+        { label: 'Puntaje', cls: 'num' },
+        { label: 'Nivel · confianza' },
+        { label: 'Señales' },
+        { label: 'Recomendación' },
+      ],
+      rows,
+      'Browser Guard está activo y no ha registrado ningún evento sospechoso. Solo se guarda lo que supera el umbral de advertencia: una navegación normal no deja rastro aquí.',
+    ),
+  );
+}
+
 function renderBrowser() {
   const host = clear($('browser-table'));
   const coverage = clear($('coverage-table'));
@@ -506,11 +613,10 @@ function renderBrowser() {
     ),
   );
 
-  const surfaces = ['cookies', 'mailSessions', 'extensions', 'downloads', 'sitePermissions', 'storage'];
   coverage.append(
     table(
       [{ label: 'Superficie' }, { label: 'Disponible' }, { label: 'Elementos', cls: 'num' }, { label: 'Motivo' }],
-      surfaces.map((key) => {
+      SURFACES.map((key) => {
         const s = state.status.snapshot[key] ?? {};
         return [
           UI.surfaces[key] ?? key,
@@ -558,6 +664,12 @@ const CONFIG_LABELS = {
   extensionRiskCritical: ['Riesgo de extensión — crítico', 'Puntaje 0-100 que dispara un crítico.'],
   storageHeavyMb: ['Almacenamiento por origen (MB)', 'Volumen a partir del cual un origen llama la atención.'],
   historyLimit: ['Capturas en el historial', 'Cuántas capturas se conservan localmente.'],
+  pageGuardWarningScore: ['Browser Guard — aviso', 'Puntaje 0-100 que convierte un evento en advertencia.'],
+  pageGuardCriticalScore: ['Browser Guard — crítico', 'Puntaje 0-100 que convierte un evento en crítico.'],
+  pageGuardMinFamiliesWarning: ['Browser Guard — familias para aviso', 'Familias de evidencia independientes mínimas para advertir.'],
+  pageGuardMinFamiliesCritical: ['Browser Guard — familias para crítico', 'Familias de evidencia independientes mínimas para un crítico. Impide que un montón de señales del mismo tipo se acumulen hasta parecer una prueba.'],
+  pageGuardRetentionHours: ['Browser Guard — retención (horas)', 'Cuánto se conserva un evento sospechoso antes de caducar.'],
+  pageGuardMaxEvents: ['Browser Guard — eventos máximos', 'Cuántos eventos sospechosos se conservan como máximo.'],
 };
 
 function renderConfig() {

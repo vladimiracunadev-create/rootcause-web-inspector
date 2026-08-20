@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fixture · banner de cookies</title>
+  <link rel="stylesheet" href="_fixture.css" />
+  <style>
+    .cookie-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 2147483647;
+      background: #161b22;
+      border-top: 1px solid #30363d;
+      padding: 1.1rem 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .cookie-bar p { flex: 1; min-width: 260px; font-size: .85rem; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="sim-banner">
+      <h1>⚠️ SIMULACIÓN LOCAL — no es una página real</h1>
+      <p>Fixture de <strong>falso positivo</strong> para RootCause Browser Guard: un banner de cookies con el
+        <code>z-index</code> más alto que permite CSS.</p>
+      <p><strong>No guarda ninguna cookie, no envía nada</strong> y los botones no hacen nada.</p>
+    </div>
+
+    <h2>Qué está simulando</h2>
+    <p>El elemento flotante más común de la web: <code>position: fixed</code>, por encima de absolutamente todo, y
+      encima ocupando toda la parte inferior de la pantalla.</p>
+
+    <div class="expect">
+      <b>Resultado esperado:</b> <b>ningún hallazgo</b>. Un <code>z-index</code> alto no genera hallazgo por sí solo —
+      vale 10 puntos de 100 y el umbral de advertencia está en 50. Si esto disparara una alerta, RootCause sería
+      inutilizable en la web real.
+    </div>
+
+    <nav class="fixtures">
+      <a href="index.html">← Volver al índice de fixtures</a>
+    </nav>
+  </div>
+
+  <div class="cookie-bar" role="region" aria-label="Aviso de cookies">
+    <p>Usamos cookies para mejorar tu experiencia. (Simulación: no se guarda ninguna cookie.)</p>
+    <button class="action secondary" type="button">Rechazar</button>
+    <button class="action" type="button">Aceptar todas</button>
+  </div>
+</body>
+
+</html>

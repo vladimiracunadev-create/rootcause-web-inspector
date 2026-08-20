@@ -13,8 +13,18 @@ su comando responde lo que debe: una afirmación sin verificar no cuenta.
 npm run ci
 ```
 
-Debe terminar con las tres puertas en verde: sintaxis, claim «solo local» y los
-tests.
+Debe terminar con **todo** en verde: sintaxis, claim «solo local», frontera de
+privacidad de Browser Guard, motor sincronizado y los **160 tests**.
+
+```bash
+node scripts/check-page-guard-privacy.mjs   # la frontera, por separado
+node scripts/sync-page-guard.mjs --check    # core/ y extension/ coinciden
+node --test test/page_guard_engine.test.js      # motor de Browser Guard (55)
+node --test test/page_guard_background.test.js  # service worker (23)
+```
+
+Si `--check` falla, **no se edita la copia**: se regenera con
+`node scripts/sync-page-guard.mjs` y se revisa el diff.
 
 ### 1.2 · El panel arranca y responde
 
@@ -34,7 +44,29 @@ Esto **no** lo cubre CI (requiere un navegador real). Es obligatorio:
 2. Pulsar **↻ Capturar ahora** en el popup.
 3. Comprobar que el badge se pinta y que el panel deja de mostrar el aviso de
    demostración.
-4. Recorrer las 10 pestañas: ninguna debe quedar vacía sin explicar por qué.
+4. Recorrer las **11** pestañas: ninguna debe quedar vacía sin explicar por qué.
+
+### 1.4 · Browser Guard, en un navegador real
+
+Tampoco lo cubre CI. También es obligatorio:
+
+```bash
+node scripts/serve-fixtures.mjs
+```
+
+1. Activar **🛡️ Protección contra páginas falsas** en el popup y aceptar el
+   consentimiento.
+2. Abrir `http://fixtures.localhost:8099/bitb-simulado.html` → badge rojo `!!` y
+   evento crítico en el popup.
+3. Comprobar que la advertencia aparece **fuera** de la página (badge, título
+   del icono, popup, `warning.html`) y **no** dentro del DOM del fixture.
+4. Abrir `modal-legitimo.html` y `banner-cookies.html` → **ninguna alerta**.
+5. Abrir `canvas-no-detectable.html` → **ninguna alerta**, que es lo correcto.
+6. Pulsar **↻ Capturar ahora** y confirmar que el panel muestra el evento en
+   «🛡️ Páginas sospechosas».
+7. **Desactivar** Browser Guard y recargar el fixture BitB: no debe registrarse
+   nada, y `pageThreats` debe llegar al panel como *no disponible* con su motivo.
+8. Pulsar **🗑 Borrar** y comprobar que el historial de Browser Guard desaparece.
 
 ---
 
@@ -47,6 +79,8 @@ Esto **no** lo cubre CI (requiere un navegador real). Es obligatorio:
 | `package.json` | `version` |
 | `extension/manifest.json` | `version` |
 | `core/models.js` | `PRODUCT_VERSION` |
+| `core/demo_snapshot.js` | `version` del snapshot de demostración |
+| `web/index.html` | `foot-version` y `about-version` |
 
 Y actualizar `CHANGELOG.md` con la entrada nueva.
 

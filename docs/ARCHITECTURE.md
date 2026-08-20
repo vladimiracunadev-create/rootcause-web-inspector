@@ -41,6 +41,10 @@ flowchart LR
 | `collectors.js` | **Todo** el acceso a `chrome.*`, en un solo archivo auditable |
 | `background.js` | Service worker: captura periódica y envío al panel local |
 | `popup.js` / `popup.html` | Semáforo en la barra del navegador y ajustes |
+| `page_guard_content.js` | Browser Guard: observación **estructural** de la página, en mundo aislado |
+| `page_guard_background.js` | Browser Guard: correlación, validación y persistencia mínima |
+| `page_guard_engine.js` | **Copia generada** del motor de `core/` — nunca se edita a mano |
+| `warning.html` / `warning.js` / `warning.css` | Página interna de evidencia, fuera del alcance de la página analizada |
 
 Dos decisiones de diseño que sostienen el producto:
 
@@ -61,7 +65,8 @@ navegador. Entra un snapshot, sale un veredicto.
 |---|---|
 | `models.js` | Forma del snapshot y del hallazgo; veredicto y puntaje |
 | `config.js` | Umbrales, proveedores de correo, rastreadores conocidos |
-| `rule_engine.js` | Las 12 familias de regla → [`HEURISTICAS.md`](HEURISTICAS.md) |
+| `page_guard_engine.js` | **Fuente canónica** del motor de Browser Guard: señales, pesos, familias, dominios protegidos y normalización estricta |
+| `rule_engine.js` | Las 16 familias de regla → [`HEURISTICAS.md`](HEURISTICAS.md) |
 | `snapshot_json.js` | Export forense con JSON canónico y huella SHA-256 |
 | `demo_snapshot.js` | Datos de ejemplo marcados como `source: 'demo'` |
 | `strings/es.js`, `strings/en.js` | Textos; los **ids** de hallazgo son neutrales al idioma |
@@ -81,6 +86,65 @@ Mobile (Dart), portado a la superficie del navegador.
 | `server/history_store.js` | Historial JSON Lines + configuración persistida |
 | `server/paths.js` | Dónde viven los datos (fuera del repositorio, en `$HOME`) |
 | `web/` | Panel: HTML + CSS + JS sin framework ni bundler |
+
+---
+
+## 4 · RootCause Browser Guard
+
+La capa más nueva, y la única que mira **dentro** de una página. Está partida en
+tres piezas con privilegios muy distintos a propósito.
+
+```mermaid
+flowchart LR
+    subgraph PAG["🌐 Página analizada"]
+      CS["page_guard_content.js<br/>mundo AISLADO<br/>solo estructura"]
+    end
+    subgraph EXT["🧩 Service worker"]
+      BG["page_guard_background.js<br/>correlación + validación"]
+      EN["page_guard_engine.js<br/>(copia generada)"]
+    end
+    subgraph EQ["💻 Panel local"]
+      CORE["core/page_guard_engine.js<br/>FUENTE CANÓNICA"]
+      RE["core/rule_engine.js<br/>recalcula el puntaje"]
+    end
+
+    CS -->|"descriptor reducido<br/>SIN la URL real"| BG
+    BG -->|"actualHost desde sender.tab.url"| EN
+    BG -->|"POST /api/snapshot"| RE
+    CORE -.->|"scripts/sync-page-guard.mjs<br/>CI: git diff --exit-code"| EN
+    RE --> CORE
+```
+
+**Por qué el content script no manda la URL.** Porque la página no es una fuente
+fiable sobre su propia identidad. El dominio real lo pone el service worker
+desde `sender.tab.url`, que la página no puede falsear. El descriptor que sale
+del frame solo lleva booleanos, recuentos acotados, geometría resumida,
+hostnames normalizados y un identificador efímero — siete claves, verificadas en
+CI contra una lista declarada.
+
+**Por qué el motor está duplicado.** Una extensión MV3 **no puede importar**
+módulos fuera de su raíz, y la extensión necesita el mismo motor que el panel
+para poder advertir en el acto. La solución no es mantener dos copias a mano:
+
+| Archivo | Papel |
+|---|---|
+| `core/page_guard_engine.js` | **Fuente canónica.** Aquí se edita |
+| `extension/page_guard_engine.js` | **Copia generada.** Nunca se edita |
+| `scripts/sync-page-guard.mjs` | Regenera la copia; `--check` falla si divergen |
+| CI (`page-guard`) | Regenera y corre `git diff --exit-code` |
+
+Es el mismo principio que ya se aplicaba a los iconos PNG: se versionan, pero se
+generan desde código.
+
+**Por qué la advertencia no se dibuja en la página.** Porque la página atacante
+controla su propio DOM: podría taparla, imitarla o borrarla. El aviso vive en
+superficies que controla la extensión — badge por pestaña, título del icono,
+popup, notificación (permiso **opcional**) y la página interna `warning.html`.
+
+**Consentimiento.** Browser Guard arranca **desactivado**. Cada content script
+pregunta al service worker antes de mirar nada; si la respuesta es `false`, no
+instala observadores. Las escuchas de `tabs` y `windows` solo se registran
+mientras la protección está activa.
 
 ---
 
@@ -109,9 +173,12 @@ cargar nada externo aunque alguien lo escribiera en el HTML.
 
 ## Flujo completo de una captura
 
-1. El service worker de la extensión despierta (manual o por `chrome.alarms`).
-2. `captureSnapshot()` recorre las seis superficies. Cada una devuelve
-   `{ available, reason, items }` — si el navegador no deja mirar, se dice.
+1. El service worker de la extensión despierta (manual o por `chrome.alarms`),
+   o lo despierta un evento crítico de Browser Guard con debounce.
+2. `captureSnapshot()` recorre las **siete** superficies. Cada una devuelve
+   `{ available, reason, items }` — si el navegador no deja mirar, se dice. Con
+   Browser Guard apagado, `pageThreats` llega como **no disponible** con ese
+   motivo, no como una lista vacía.
 3. `POST http://127.0.0.1:7317/api/snapshot`.
 4. El panel valida `Host` y `Origin`, normaliza y llama a `evaluate()`.
 5. El veredicto se guarda en memoria y una entrada compacta va al historial
@@ -139,6 +206,11 @@ front y el back se desincronicen.
 |---|---|
 | `history.jsonl` | Una captura por línea: veredicto, puntaje y hallazgos |
 | `config.json` | Umbrales del usuario |
+
+Los eventos de Browser Guard **no viven aquí**: viven en el
+`chrome.storage.local` de la extensión, con retención de 24 h y un techo de 100
+eventos, y se borran desde el popup. Solo llegan al panel cuando se envía un
+snapshot.
 
 Fuera del repositorio a propósito: un `git add .` distraído no puede publicar
 los dominios y las sesiones de nadie. El `.gitignore` lo cubre igualmente, con

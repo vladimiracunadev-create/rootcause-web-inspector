@@ -104,6 +104,8 @@ describe('API del panel', () => {
 
 describe('ingesta de snapshots', () => {
   test('POST /api/snapshot evalua, responde el veredicto y persiste en el historial', async () => {
+    // Esquema 1 a proposito: comprueba que el panel sigue ingiriendo una
+    // captura de la v0.1.0 sin romperse, ahora que el esquema vigente es el 2.
     const snapshot = {
       schema: 1,
       version: '0.1.0',

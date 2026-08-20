@@ -1,0 +1,66 @@
+/* Estilo comun de los fixtures de Browser Guard.
+   Son SIMULACIONES locales para probar el detector. Ninguna envia datos y
+   ninguna acepta credenciales: todos los campos son de solo lectura. */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #0d1117;
+  color: #e6edf3;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+  padding: 2rem 1.5rem 6rem;
+}
+
+.wrap { max-width: 760px; margin: 0 auto; }
+
+.sim-banner {
+  background: #341a00;
+  border: 2px solid #d29922;
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1.5rem;
+}
+.sim-banner h1 { font-size: 1.05rem; color: #d29922; }
+.sim-banner p { font-size: .88rem; margin-top: .4rem; }
+.sim-banner strong { color: #ffdf5d; }
+
+h2 { font-size: 1.15rem; margin: 1.6rem 0 .5rem; }
+p, li { font-size: .92rem; color: #b9c2cc; }
+ul { padding-left: 1.2rem; margin: .5rem 0; }
+code {
+  font-family: Consolas, 'SF Mono', monospace;
+  font-size: .85rem;
+  color: #79c0ff;
+}
+
+.expect {
+  border-left: 3px solid #1f6feb;
+  padding: .6rem .9rem;
+  background: #161b22;
+  border-radius: 0 8px 8px 0;
+  margin: 1rem 0;
+}
+.expect b { color: #e6edf3; }
+
+.action {
+  background: #1f6feb;
+  border: 0;
+  border-radius: 6px;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  padding: .55rem 1rem;
+  margin-top: .8rem;
+}
+.action.secondary { background: #21262d; border: 1px solid #30363d; }
+
+.readonly-note {
+  color: #f85149;
+  font-size: .78rem;
+  margin-top: .3rem;
+}
+
+nav.fixtures { margin-top: 2rem; display: grid; gap: .35rem; }
+nav.fixtures a { color: #79c0ff; font-size: .9rem; }

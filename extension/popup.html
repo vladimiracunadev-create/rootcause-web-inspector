@@ -30,6 +30,54 @@
     <button class="btn" id="btn-panel">Abrir panel</button>
   </div>
 
+  <!-- ══════════════════  BROWSER GUARD  ══════════════════════════════════ -->
+  <section class="guard" id="guard">
+    <div class="guard-head">
+      <span>🛡️ Protección contra páginas falsas</span>
+      <span class="guard-state" id="guard-state">desactivada</span>
+    </div>
+
+    <!-- Consentimiento informado: se explica QUE se analiza y QUE no se lee
+         nunca, ANTES de que el usuario pueda activarlo. -->
+    <details class="guard-consent" id="guard-consent">
+      <summary>Qué analiza y qué nunca lee</summary>
+      <p><strong>Analiza localmente</strong> la geometría de las ventanas flotantes, atributos estructurales, el
+        <em>tipo</em> de los campos (contraseña, código de un solo uso, tarjeta) y los nombres de dominio visibles en
+        la franja superior de una ventana sospechosa.</p>
+      <p><strong>Nunca lee</strong> lo que escribes, el texto de la página, el HTML, imágenes, capturas de pantalla ni
+        el contenido de tu correo. No hay ninguna petición saliente.</p>
+      <p>Solo conserva evidencia cuando hay un evento sospechoso: máximo 100 eventos, 24 horas, sin rutas ni títulos
+        de página.</p>
+    </details>
+
+    <label class="check">
+      <input type="checkbox" id="guard-enabled" />
+      Activar Browser Guard en esta sesión y las siguientes
+    </label>
+
+    <label class="check">
+      <input type="checkbox" id="guard-notifications" />
+      Avisar también con notificaciones del sistema (permiso opcional)
+    </label>
+
+    <div class="guard-event" id="guard-event" hidden>
+      <div class="guard-event-title" id="guard-event-title">—</div>
+      <div class="guard-event-line">Dominio real: <b id="guard-actual">—</b></div>
+      <div class="guard-event-line">Dice ser: <b id="guard-claimed">—</b></div>
+      <div class="guard-event-line" id="guard-score">—</div>
+      <div class="guard-event-note">Detección heurística. No escribas contraseña, OTP ni datos de pago.</div>
+    </div>
+
+    <div class="guard-empty" id="guard-empty">Sin eventos sospechosos en esta pestaña.</div>
+
+    <div class="actions guard-actions">
+      <button class="btn" id="btn-guard-evidence">🔎 Evidencia</button>
+      <button class="btn" id="btn-guard-trust">✓ Confiar</button>
+      <button class="btn" id="btn-guard-clear">🗑 Borrar</button>
+    </div>
+    <p class="mini" id="guard-count">—</p>
+  </section>
+
   <section class="settings">
     <label for="port">Puerto del panel local</label>
     <input type="number" id="port" min="1" max="65535" />

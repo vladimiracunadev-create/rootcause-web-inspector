@@ -62,7 +62,8 @@
       <p class="hero-sub">
         Sensor <strong>forense de la superficie del navegador</strong>.<br />
         Todo lo que tu navegador guarda, deja entrar y deja salir —cookies, sesiones de correo,<br />
-        extensiones, descargas, permisos— puede ser el <strong>primer indicio de que algo está ocurriendo</strong>.
+        extensiones, descargas, permisos, o una página que <strong>finge ser una ventana del navegador</strong>—<br />
+        puede ser el <strong>primer indicio de que algo está ocurriendo</strong>.
       </p>
 
       <div class="badges">
@@ -70,7 +71,7 @@
         <img src="https://img.shields.io/badge/node-%E2%89%A5%2020.11-green.svg" alt="Node 20.11+" />
         <img src="https://img.shields.io/badge/dependencias-0-success.svg" alt="Cero dependencias" />
         <img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="Apache 2.0" />
-        <img src="https://img.shields.io/badge/versi%C3%B3n-0.1.0-brightgreen.svg" alt="v0.1.0" />
+        <img src="https://img.shields.io/badge/versi%C3%B3n-0.2.0-brightgreen.svg" alt="v0.2.0" />
         <img src="https://img.shields.io/badge/telemetr%C3%ADa-cero-success.svg" alt="Telemetría cero" />
       </div>
 
@@ -87,10 +88,22 @@
   <section id="features" class="section">
     <div class="container">
       <h2 class="section-title">⚡ Qué ve, y qué te dice</h2>
-      <p class="section-sub">Once pestañas de diagnóstico, doce familias de regla y un semáforo que siempre explica por
-        qué está en el color en que está.</p>
+      <p class="section-sub">Doce pestañas de diagnóstico, dieciséis familias de regla y un semáforo que siempre
+        explica por qué está en el color en que está.</p>
 
       <div class="feature-grid">
+
+        <div class="feature-card">
+          <div class="feature-icon">🛡️</div>
+          <h3>Ventanas falsas del navegador <span style="font-size:.72em;opacity:.7">· nuevo en v0.2.0</span></h3>
+          <p><strong>RootCause Browser Guard</strong> detecta páginas que dibujan dentro de sí mismas algo con forma de
+            ventana real del navegador —el ataque <em>Browser-in-the-Browser</em>—, barras de direcciones pintadas
+            dentro de la página y dominios <strong>homógrafos o Punycode</strong> que imitan a un proveedor conocido.
+            Todo <strong>en local</strong>: sin listas de reputación y sin una sola petición saliente.</p>
+          <p style="margin-top:.6rem"><strong>No es detección universal de phishing.</strong> Detecta variantes
+            concretas y declara cuáles. Viene <strong>desactivado</strong> y exige tu consentimiento informado, porque
+            es la única capa que analiza la estructura de las páginas que visitas — y nunca lee lo que escribes.</p>
+        </div>
 
         <div class="feature-card">
           <div class="feature-icon">📧</div>
@@ -302,6 +315,21 @@
           <p>RootCause aparece en la lista de extensiones con su puntaje real —pide acceso a todas las páginas y a las
             cookies, que es literalmente su trabajo—. Queda fuera de la regla para no generar ruido permanente, y esa
             excepción está documentada, no escondida.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⌨️</div>
+          <h3>No lee lo que escribes</h3>
+          <p>Browser Guard analiza <strong>estructura</strong>: geometría, atributos y el <em>tipo</em> de los campos.
+            Nunca el <code>.value</code> de un input, ni el HTML, ni capturas de pantalla, ni pulsaciones de tecla. Lo
+            comprueba <code>scripts/check-page-guard-privacy.mjs</code> en cada build: si alguien cruzara esa línea, el
+            build cae.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎨</div>
+          <h3>No detecta una ventana falsa pintada</h3>
+          <p>Si el ataque dibuja la ventana entera en un <code>canvas</code>, <strong>puede escapar</strong>: sin
+            estructura no hay evidencia. Leerlo exigiría rasterizar y aplicar OCR a tus páginas. Esa línea no se cruza,
+            y el límite se publica con un fixture que lo demuestra.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">🔓</div>

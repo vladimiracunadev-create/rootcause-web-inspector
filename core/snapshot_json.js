@@ -10,7 +10,7 @@
 // navegador: el mismo codigo produce la misma huella en los dos lados.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { VERDICT_LIGHT } from './models.js';
+import { VERDICT_LIGHT, SURFACES } from './models.js';
 
 /**
  * Serializa un valor con las claves de todo objeto ordenadas alfabeticamente.
@@ -86,7 +86,9 @@ export async function buildForensicExport(evaluation, meta = {}) {
  */
 export function summarizeSurfaces(snapshot) {
   const out = {};
-  for (const key of ['cookies', 'mailSessions', 'extensions', 'downloads', 'sitePermissions', 'storage']) {
+  // Se recorre SURFACES, no una lista copiada: añadir una superficie al
+  // modelo la mete en el export forense sin que nadie tenga que acordarse.
+  for (const key of SURFACES) {
     const surface = snapshot[key];
     out[key] = {
       available: surface?.available === true,

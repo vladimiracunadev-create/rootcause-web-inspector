@@ -25,14 +25,30 @@ npm run dev        # node server/cli.js --open
 ## Calidad
 
 ```bash
-npm test                            # node --test — la suite completa
+npm test                            # node --test — la suite completa (160 tests)
 npm run check                       # sintaxis, JSON, restos de depuración
 npm run check:local-only            # el claim "solo local"
-npm run ci                          # las tres cosas, como en CI
+npm run check:page-guard            # la frontera de privacidad de Browser Guard
+npm run check:sync                  # el motor de Browser Guard, sincronizado
+npm run ci                          # las cinco cosas, como en CI
 
-node --test test/rule_engine.test.js   # un solo archivo
-node --test --test-name-pattern cookie # por nombre de test
+node --test test/rule_engine.test.js       # un solo archivo
+node --test test/page_guard_engine.test.js     # motor de Browser Guard (55)
+node --test test/page_guard_background.test.js # service worker de Browser Guard (23)
+node --test --test-name-pattern cookie     # por nombre de test
 ```
+
+## Browser Guard
+
+```bash
+npm run sync:page-guard             # regenera extension/page_guard_engine.js
+npm run check:sync                  # falla si la copia y la fuente divergen
+npm run fixtures                    # sirve los fixtures de prueba manual
+```
+
+> La copia `extension/page_guard_engine.js` **no se edita a mano**. Se edita la
+> fuente `core/page_guard_engine.js` y se regenera; CI compara con
+> `git diff --exit-code`.
 
 ## Scripts del repositorio
 
@@ -40,6 +56,9 @@ node --test --test-name-pattern cookie # por nombre de test
 |---|---|
 | `node scripts/check-syntax.mjs` | Parsea todo `.js`/`.mjs` con `node --check`, valida JSON, busca `console.log`/`debugger` |
 | `node scripts/check-local-only.mjs` | Verifica cero dependencias y cero red saliente |
+| `node scripts/check-page-guard-privacy.mjs` | La frontera de privacidad de Browser Guard, comprobada archivo a archivo |
+| `node scripts/sync-page-guard.mjs` | Regenera la copia del motor en `extension/`; `--check` falla si divergen |
+| `node scripts/serve-fixtures.mjs` | Sirve los fixtures manuales en `http://fixtures.localhost:8099/` |
 | `node scripts/make-icons.mjs` | Regenera los PNG de la extensión (codificador propio con `node:zlib`) |
 | `./scripts/ci-local.sh` | Réplica local del job `quality` (Linux/macOS) |
 | `.\scripts\ci-local.ps1` | Réplica local del job `quality` (Windows) |
@@ -92,9 +111,9 @@ gh run list --limit 10
 gh run watch
 
 # Release: el tag debe coincidir con package.json Y extension/manifest.json
-git tag v0.1.0
-git push origin v0.1.0
-gh release view v0.1.0
+git tag v0.2.0
+git push origin v0.2.0
+gh release view v0.2.0
 ```
 
 Checklist completo → [`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md).

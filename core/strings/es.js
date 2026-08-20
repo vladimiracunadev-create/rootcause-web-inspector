@@ -28,6 +28,51 @@ export const UI = {
     downloads: 'Descargas',
     sitePermissions: 'Permisos de sitio',
     storage: 'Almacenamiento',
+    pageThreats: 'Páginas sospechosas',
+  },
+};
+
+/**
+ * Textos de Browser Guard que NO son hallazgos: nombres de señal, de familia y
+ * la advertencia que se muestra fuera de la página atacante.
+ *
+ * Se traducen; los ids que viajan en el export forense no.
+ */
+export const PAGE_GUARD = {
+  title: 'Posible ventana falsa del navegador',
+  lookalikeTitle: 'Dominio parecido a un proveedor conocido',
+  heuristicNotice:
+    'Detección heurística: RootCause compara la estructura de la página con patrones conocidos de ventana falsa. Puede equivocarse en los dos sentidos.',
+  actualHost: 'Dominio real de la pestaña',
+  claimedHost: 'Dominio que la ventana dice mostrar',
+  recommendation:
+    'No escribas tu contraseña, tu código de un solo uso ni datos de pago en esta ventana. Si necesitas entrar a ese servicio, ábrelo tú en una pestaña nueva escribiendo la dirección a mano.',
+  levels: {
+    none: 'Sin advertencia',
+    warning: 'Advertencia',
+    critical: 'Crítico',
+  },
+  confidence: {
+    low: 'Baja',
+    medium: 'Media',
+    high: 'Alta',
+  },
+  families: {
+    'chrome-mimicry': 'Imita una ventana del navegador',
+    'identity-mismatch': 'Dice ser otro dominio',
+    'credential-capture': 'Pide una credencial',
+    'deceptive-hostname': 'El dominio real engaña',
+    'window-correlation': 'Correlación de ventana (señal débil)',
+  },
+  signals: {
+    'fake-address-bar': 'Barra de direcciones dibujada dentro de la página',
+    'claimed-host-mismatch': 'El dominio mostrado no es el dominio real',
+    'sensitive-field-in-overlay': 'Contraseña, OTP o pago dentro de esa ventana',
+    'window-chrome-controls': 'Botones que imitan cerrar / minimizar / maximizar',
+    'centered-high-zindex-overlay': 'Ventana flotante centrada, por encima de todo',
+    'no-native-popup-observed': 'No se observó una ventana real del navegador',
+    'punycode-lookalike': 'Dominio Punycode u homógrafo de uno protegido',
+    'typosquat-lookalike': 'Dominio tipográficamente parecido a uno protegido',
   },
 };
 
@@ -122,6 +167,20 @@ export const FINDINGS = {
       'Variables del propio navegador que dejan mas superficie abierta de la necesaria — tipicamente las cookies de terceros permitidas.',
     recommendation:
       'Bloquea las cookies de terceros. Es el ajuste que mas rastreo elimina con menos ruptura de sitios.',
+  },
+  'browser-in-browser-suspected': {
+    title: 'Posible ventana falsa del navegador (Browser-in-the-Browser)',
+    description:
+      'Una página dibujó dentro de sí misma algo que parece una ventana del navegador —con su barra de direcciones y sus botones— y que dice mostrar un dominio distinto al de la pestaña. Es el patrón Browser-in-the-Browser: la barra falsa no se puede mover fuera de la página, y el candado que muestra no significa nada. Es una detección heurística: se apoya en la estructura de la página, no en una lista de sitios maliciosos.',
+    recommendation:
+      'No escribas contraseña, código de un solo uso ni datos de pago en esa ventana. Si de verdad necesitas entrar, abre una pestaña nueva y escribe tú la dirección del proveedor. Comprueba que la barra de direcciones REAL del navegador —la de arriba del todo— muestra el dominio correcto.',
+  },
+  'phishing-lookalike-domain': {
+    title: 'Dominio que imita a un proveedor de identidad conocido',
+    description:
+      'El dominio real de la pestaña se parece a uno de la lista local de proveedores protegidos: usa Punycode, mezcla alfabetos, reutiliza la marca ajena o está a un carácter de distancia. No afirma que el sitio sea malicioso: afirma que su nombre está construido para confundirse con otro.',
+    recommendation:
+      'Mira la dirección completa en la barra del navegador antes de escribir nada. Si esperabas el sitio del proveedor, ciérralo y llega a él por tu marcador o escribiendo la dirección. Si el dominio es tuyo o lo conoces, márcalo como confiable en el popup de RootCause.',
   },
   'surface-unavailable': {
     title: 'Diagnostico parcial: hay superficies que no se pudieron leer',

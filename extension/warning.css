@@ -1,0 +1,94 @@
+/* Pagina de evidencia de Browser Guard — extension RootCause Web Inspector.
+   Hereda la paleta de popup.css y solo ensancha el lienzo: aqui hay sitio para
+   la evidencia completa, no para un resumen de 320 px. */
+
+body.warning-page {
+  width: auto;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 1.5rem 1.2rem 3rem;
+  font-size: 14px;
+}
+
+.warn-head {
+  display: flex;
+  align-items: flex-start;
+  gap: .8rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.warn-head h1 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  color: #f85149;
+}
+
+.warn-sub {
+  color: var(--txt-sec);
+  font-size: .82rem;
+  margin-top: .25rem;
+}
+
+.warn-main { display: grid; gap: 1rem; margin-top: 1.2rem; }
+
+.warn-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+}
+
+.warn-card h2 {
+  font-size: .95rem;
+  margin: 1.1rem 0 .5rem;
+  color: var(--txt);
+}
+.warn-card h2:first-child { margin-top: 0; }
+
+.warn-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: .35rem .9rem;
+  align-items: baseline;
+}
+.warn-facts dt { color: var(--txt-sec); font-size: .8rem; }
+.warn-facts dd { color: var(--txt); word-break: break-all; }
+.warn-facts .strong { font-weight: 700; }
+
+.mono {
+  font-family: 'Cascadia Code', Consolas, 'SF Mono', monospace;
+  font-size: .84rem;
+}
+
+.warn-signals { list-style: none; display: grid; gap: .4rem; }
+.warn-signals li {
+  border-left: 2px solid #d29922;
+  padding-left: .6rem;
+  font-size: .85rem;
+  color: var(--txt-sec);
+}
+.warn-signals strong {
+  font-family: 'Cascadia Code', Consolas, 'SF Mono', monospace;
+  color: var(--txt);
+}
+
+.warn-reco {
+  border-left: 3px solid #f85149;
+  padding-left: .7rem;
+  font-size: .9rem;
+}
+
+.warn-note {
+  margin-top: .9rem;
+  color: var(--txt-mut);
+  font-size: .78rem;
+}
+
+.warn-limits ul { padding-left: 1.1rem; display: grid; gap: .35rem; }
+.warn-limits li { color: var(--txt-sec); font-size: .84rem; }
+.warn-limits code {
+  font-family: 'Cascadia Code', Consolas, 'SF Mono', monospace;
+  font-size: .8rem;
+  color: var(--accent-h);
+}

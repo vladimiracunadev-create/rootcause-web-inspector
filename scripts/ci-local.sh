@@ -12,6 +12,12 @@ node scripts/check-syntax.mjs
 echo "-- solo local (check-local-only.mjs) ----------------"
 node scripts/check-local-only.mjs
 
+echo "-- privacidad de Browser Guard ----------------------"
+node scripts/check-page-guard-privacy.mjs
+
+echo "-- motor de Browser Guard sincronizado --------------"
+node scripts/sync-page-guard.mjs --check
+
 echo "-- tests (node --test) ------------------------------"
 node --test
 

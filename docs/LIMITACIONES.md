@@ -16,6 +16,16 @@ sorpresa después de confiar en un verde.
   peticiones. Ver [`DETECCION_AMENAZAS.md`](DETECCION_AMENAZAS.md).
 - **No lee el valor de tus cookies.** Solo sus atributos de seguridad. Es una
   renuncia deliberada: el valor *es* la credencial.
+- **No es un detector de phishing.** Desde la v0.2.0 detecta **variantes
+  concretas** de suplantación —ventanas falsas del navegador y dominios
+  construidos para confundirse con un proveedor conocido—, no el phishing como
+  categoría.
+
+> **Corrección respecto a la v0.1.0.** Este documento decía que RootCause "no
+> lee las páginas". Desde que existe Browser Guard eso ya no es exacto: sí
+> analiza **estructura** de páginas, con consentimiento y con una frontera que
+> CI comprueba. La afirmación corregida y verificable está en
+> [`POLITICA_DE_PRIVACIDAD_LOCAL.md`](POLITICA_DE_PRIVACIDAD_LOCAL.md).
 
 ---
 
@@ -54,6 +64,45 @@ Saber si están permitidas requiere el permiso `privacy`, que RootCause **no
 pide** (ampliaría su superficie sin necesidad). Si el navegador no lo expone, el
 valor queda en `unknown` y la regla `browser-surface-exposed` **no se emite**.
 No se inventa un hallazgo sobre un dato que no se tiene.
+
+### Browser Guard solo ve lo que el DOM expone
+
+El detector es **estructural**. De ahí salen sus límites, y ninguno se va a
+arreglar con más heurística:
+
+- **Una ventana falsa pintada en `canvas` o en una imagen escapa.** Sin nodos
+  del DOM que inspeccionar y sin `textContent` del que extraer un hostname, no
+  hay evidencia que sostener. Leerlo exigiría rasterizar y aplicar OCR — es
+  decir, mirar el contenido visual de tus páginas. **Esa línea no se cruza.**
+  Hay un fixture que lo demuestra: `test/fixtures/page-guard/canvas-no-detectable.html`.
+- **Un phishing sin ventana simulada no se detecta.** Una página de inicio de
+  sesión falsa, en su propio dominio, sin overlay ni barra dibujada, no tiene
+  nada estructural que la delate.
+- **La lista de dominios protegidos es corta.** Siete grupos. Lo que no está en
+  ella, no se compara — y eso se dice aquí en vez de fingir cobertura.
+- **Las páginas internas del navegador quedan fuera.** `chrome://`, la Web
+  Store, `view-source:`: el navegador no permite inyectar ahí, y hace bien.
+- **El panel local también queda fuera**, a propósito: el manifiesto excluye
+  `127.0.0.1` y `localhost`. RootCause no se analiza a sí mismo.
+- **No hay reputación, ni antigüedad de dominio, ni campañas conocidas.** Todo
+  eso exige red saliente, y la renuncia a la red es anterior a esta función.
+- **Es heurística: se equivoca en los dos sentidos.** Puede marcar un modal
+  elaborado que sea legítimo, y puede no ver un BitB construido con cuidado
+  para no parecerlo. Por eso el veredicto dice *posible*, la evidencia va
+  entera, y hay un botón para marcar un dominio como confiable.
+- **No bloquea nada.** No impide enviar un formulario, no cierra pestañas y no
+  modifica la página. La pausa preventiva antes de enviar una credencial está
+  evaluada como **trabajo futuro** en [`ROADMAP.md`](ROADMAP.md) y **no está
+  activa** en esta entrega: intervenir automáticamente sobre una detección
+  heurística rompería la regla de la casa.
+
+### Browser Guard cuesta trabajo en la página
+
+Observar el DOM no es gratis. El detector se limita solo: debounce de 400 ms,
+como mucho 400 nodos y 8 candidatos por barrido, 6 avisos por minuto y 40 por
+pestaña, y se detiene cuando la pestaña está oculta. La contrapartida honesta:
+**un overlay que aparezca y desaparezca muy rápido, o más allá de esos topes,
+puede no llegar a inspeccionarse.**
 
 ### Firefox y Safari
 

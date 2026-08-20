@@ -37,6 +37,23 @@
         registro, no hay nube, no hay analítica, no hay crash reporting. No existe un lugar al que mandar tus datos
         porque no existe ese lugar.</p>
 
+      <div class="feature-card" style="margin:1.5rem 0">
+        <h3>⚠️ Corrección desde la v0.2.0</h3>
+        <p>Hasta la v0.1.0 este producto afirmaba que <strong>no lee las páginas</strong>. Con la llegada de
+          <strong>RootCause Browser Guard</strong> esa frase dejó de ser exacta, y una afirmación absoluta que ya no es
+          cierta es peor que no haber afirmado nada. La afirmación corregida y verificable es esta:</p>
+        <p style="border-left:3px solid var(--accent);padding-left:.9rem;margin-top:.8rem">
+          <strong>RootCause Browser Guard analiza localmente geometría, atributos estructurales, tipos de campo y
+            posibles nombres de dominio visibles. Nunca recoge valores introducidos por el usuario, texto libre, HTML
+            completo, imágenes, capturas de pantalla ni contenido de correo. Solo conserva evidencia mínima cuando
+            existe un evento sospechoso.</strong>
+        </p>
+        <p style="margin-top:.8rem">Browser Guard viene <strong>desactivado</strong> y exige activación informada.
+          Apagado, no instala ni un observador. El detector puede examinar como mucho <strong>240 caracteres</strong>
+          de la franja superior de una ventana sospechosa, y <strong>solo para extraer nombres de host</strong>: el
+          texto se descarta en la misma función, no se envía, no se persiste y no aparece en ningún export.</p>
+      </div>
+
       <h3 class="section-title">Qué se lee, y qué no</h3>
       <div class="table-wrap">
         <table>
@@ -83,6 +100,13 @@
               <td>Nombre, versión, plataforma, idioma, DNT, cookies de terceros</td>
               <td>Historial, marcadores, contraseñas</td>
             </tr>
+            <tr>
+              <td><code>Páginas</code><br /><small>Browser Guard · opt-in</small></td>
+              <td>Geometría de ventanas flotantes, atributos estructurales, <em>tipos</em> de campo y hostnames
+                visibles en la franja superior de una ventana sospechosa</td>
+              <td><strong>Lo que escribes</strong>, texto libre, HTML, imágenes, capturas de pantalla, el DOM
+                completo, el contenido de tu correo</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -92,6 +116,12 @@
         Node corriendo en tu propio equipo. De ahí, a dos archivos en tu carpeta de usuario:
         <code>~/.rootcause-web/history.jsonl</code> y <code>~/.rootcause-web/config.json</code>. El historial guarda el
         veredicto y los hallazgos, <strong>nunca las cookies crudas</strong>.</p>
+
+      <p class="section-sub">Los eventos de Browser Guard viven en el almacenamiento local de la extensión: como
+        máximo <strong>100 eventos</strong>, <strong>24 horas</strong> de retención, y solo los que superan el umbral
+        de advertencia. Sin rutas, sin query strings, sin fragmentos, sin títulos de página, sin texto libre, sin
+        valores de formulario y sin identificadores permanentes de pestaña. <strong>Una navegación normal no deja
+          ningún rastro</strong>, y no existe ningún historial general de navegación.</p>
 
       <h3 class="section-title">Cómo comprobarlo sin confiar en nadie</h3>
       <div class="req-grid">
@@ -115,6 +145,15 @@
           <ul>
             <li><code>default-src 'none'</code> en cada respuesta</li>
             <li>Sin CDNs, sin fuentes remotas, sin analytics</li>
+          </ul>
+        </div>
+        <div class="req-card">
+          <h3>La frontera de Browser Guard</h3>
+          <ul>
+            <li><code>scripts/check-page-guard-privacy.mjs</code></li>
+            <li>Falla si aparece <code>.value</code>, <code>innerHTML</code>, una captura, un listener de teclado,
+              <code>FormData</code> o un destino de red</li>
+            <li>Corre en cada push, PR y release</li>
           </ul>
         </div>
         <div class="req-card">

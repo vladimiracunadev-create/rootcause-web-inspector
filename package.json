@@ -1,7 +1,7 @@
 {
   "name": "rootcause-web-inspector",
-  "version": "0.1.0",
-  "description": "Sensor forense de la superficie del navegador: cookies, sesiones de correo, extensiones, descargas, permisos de sitio y variables del navegador. Panel local en 127.0.0.1, cero telemetria.",
+  "version": "0.2.0",
+  "description": "Sensor forense de la superficie del navegador: cookies, sesiones de correo, extensiones, descargas, permisos de sitio, variables del navegador y paginas que simulan una ventana real (Browser Guard). Panel local en 127.0.0.1, cero telemetria.",
   "type": "module",
   "private": true,
   "license": "Apache-2.0",
@@ -24,7 +24,11 @@
     "test": "node --test",
     "check": "node scripts/check-syntax.mjs",
     "check:local-only": "node scripts/check-local-only.mjs",
-    "ci": "npm run check && npm run check:local-only && npm test"
+    "check:page-guard": "node scripts/check-page-guard-privacy.mjs",
+    "sync:page-guard": "node scripts/sync-page-guard.mjs",
+    "fixtures": "node scripts/serve-fixtures.mjs",
+    "check:sync": "node scripts/sync-page-guard.mjs --check",
+    "ci": "npm run check && npm run check:local-only && npm run check:page-guard && npm run check:sync && npm test"
   },
   "dependencies": {},
   "devDependencies": {},

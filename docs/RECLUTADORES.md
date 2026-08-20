@@ -118,7 +118,7 @@ dónde salió.
 | Seguridad aplicada | Modelo de amenaza del canal local, DNS rebinding, CSP, cadena de suministro |
 | APIs de navegador | Extensión MV3, service worker, `cookies`/`management`/`downloads`/`contentSettings` |
 | Backend | Servidor HTTP con biblioteca estándar, enrutado, estáticos, persistencia |
-| Frontend | Panel de 10 secciones sin framework ni bundler, tema claro/oscuro, accesible |
+| Frontend | Panel de 12 secciones sin framework ni bundler, tema claro/oscuro, accesible |
 | Testing | 80 tests, integración real sobre HTTP, tests que protegen decisiones de producto |
 | DevOps | 3 workflows, pinneo a SHA, matriz de versiones, release verificado |
 | Documentación técnica | 17 documentos en español, con los límites publicados |
@@ -129,7 +129,7 @@ dónde salió.
 ## Por dónde empezar a leer
 
 1. [`README.md`](../README.md) — 3 minutos
-2. [`core/rule_engine.js`](../core/rule_engine.js) — el corazón, con sus 12 reglas
+2. [`core/rule_engine.js`](../core/rule_engine.js) — el corazón, con sus 16 reglas
 3. [`server/server.js`](../server/server.js) — las guardas de seguridad
 4. [`docs/DETECCION_AMENAZAS.md`](DETECCION_AMENAZAS.md) — el criterio del proyecto
 

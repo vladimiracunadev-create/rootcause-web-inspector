@@ -14,11 +14,22 @@
 // ediciones Windows y Mobile.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { normalizePageThreatEvents } from './page_guard_engine.js';
+
 /** Version del esquema de snapshot. Sube si cambia la forma de los datos. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
+
+/**
+ * Primer esquema publicado (v0.1.0).
+ *
+ * Se conserva como constante porque el panel TIENE que poder distinguir "esta
+ * superficie no se pudo leer" de "esta superficie no existia todavia cuando se
+ * tomo la captura". Un snapshot antiguo no se rompe: se explica.
+ */
+export const SCHEMA_VERSION_INITIAL = 1;
 
 /** Version del producto. Fuente de verdad: package.json. */
-export const PRODUCT_VERSION = '0.1.0';
+export const PRODUCT_VERSION = '0.2.0';
 
 /** Severidades, de menor a mayor. El orden importa: el veredicto es el maximo. */
 export const SEVERITY = Object.freeze({
@@ -130,6 +141,7 @@ export function emptySnapshot() {
     downloads: { available: false, reason: 'not-collected', items: [] },
     sitePermissions: { available: false, reason: 'not-collected', items: [] },
     storage: { available: false, reason: 'not-collected', items: [] },
+    pageThreats: { available: false, reason: 'not-collected', items: [] },
   };
 }
 
@@ -141,7 +153,28 @@ export const SURFACES = Object.freeze([
   'downloads',
   'sitePermissions',
   'storage',
+  'pageThreats',
 ]);
+
+/**
+ * Superficies que ya existian en el esquema 1.
+ *
+ * Sirve para no acusar a una captura antigua de "no haber leido" algo que
+ * todavia no existia. La honestidad tambien va hacia atras.
+ */
+export const SURFACES_SCHEMA_1 = Object.freeze([
+  'cookies',
+  'mailSessions',
+  'extensions',
+  'downloads',
+  'sitePermissions',
+  'storage',
+]);
+
+/** Superficies que llevan normalizacion propia y estricta. */
+const STRICT_SURFACES = Object.freeze({
+  pageThreats: normalizePageThreatEvents,
+});
 
 /**
  * Normaliza un snapshot recibido de fuera (la extension, un archivo importado)
@@ -169,13 +202,27 @@ export function normalizeSnapshot(raw) {
 
   for (const surface of SURFACES) {
     const incoming = raw[surface];
-    if (incoming && Array.isArray(incoming.items)) {
-      out[surface] = {
-        available: incoming.available === true,
-        reason: typeof incoming.reason === 'string' ? incoming.reason : '',
-        items: incoming.items,
-      };
+
+    if (!incoming || !Array.isArray(incoming.items)) {
+      // Una captura del esquema 1 no omitio `pageThreats`: es que esa
+      // superficie no existia. Se dice con ese motivo exacto en vez de dejar
+      // un 'not-collected' que sugeriria un fallo del colector.
+      if (surface === 'pageThreats' && out.schema < SCHEMA_VERSION) {
+        out[surface] = {
+          available: false,
+          reason: `no-disponible-en-esquema-${out.schema}`,
+          items: [],
+        };
+      }
+      continue;
     }
+
+    const strict = STRICT_SURFACES[surface];
+    out[surface] = {
+      available: incoming.available === true,
+      reason: typeof incoming.reason === 'string' ? incoming.reason.slice(0, 200) : '',
+      items: strict ? strict(incoming.items) : incoming.items,
+    };
   }
 
   return out;

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RootCause — posible ventana falsa</title>
+  <link rel="stylesheet" href="popup.css" />
+  <link rel="stylesheet" href="warning.css" />
+</head>
+
+<body class="warning-page">
+
+  <header class="warn-head">
+    <svg width="26" height="26" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <circle cx="11" cy="11" r="10" stroke="#f85149" stroke-width="1.5" />
+      <circle cx="11" cy="11" r="5" stroke="#f85149" stroke-width="1.5" />
+      <circle cx="11" cy="11" r="1.5" fill="#f85149" />
+    </svg>
+    <div>
+      <h1 id="warn-title">Posible ventana falsa del navegador</h1>
+      <p class="warn-sub" id="warn-sub">Evidencia local. Esta página la sirve la extensión RootCause, no el sitio
+        analizado.</p>
+    </div>
+  </header>
+
+  <main class="warn-main">
+
+    <!--
+      Esta advertencia vive en una página INTERNA de la extensión a propósito.
+      Dibujarla dentro del DOM de la página sospechosa sería pedirle al atacante
+      que aloje el aviso que le acusa: podría taparlo, imitarlo o borrarlo.
+    -->
+
+    <section class="warn-card" id="warn-empty">
+      <h2>Sin evento sospechoso reciente</h2>
+      <p>No hay ningún evento de Browser Guard para mostrar. Si acabas de activar la protección, vuelve a cargar la
+        página que quieras revisar.</p>
+    </section>
+
+    <section class="warn-card" id="warn-event" hidden>
+      <dl class="warn-facts">
+        <dt>Dominio real de la pestaña</dt>
+        <dd class="mono strong" id="fact-actual">—</dd>
+
+        <dt>Dominio que la ventana afirma representar</dt>
+        <dd class="mono strong" id="fact-claimed">—</dd>
+
+        <dt>Tipo de detección</dt>
+        <dd class="mono" id="fact-kind">—</dd>
+
+        <dt>Puntaje</dt>
+        <dd id="fact-score">—</dd>
+
+        <dt>Confianza</dt>
+        <dd id="fact-confidence">—</dd>
+
+        <dt>Observado</dt>
+        <dd id="fact-when">—</dd>
+
+        <dt>Versión del detector</dt>
+        <dd class="mono" id="fact-detector">—</dd>
+      </dl>
+
+      <h2>Señales observadas</h2>
+      <ul class="warn-signals" id="warn-signal-list"></ul>
+
+      <h2>Qué hacer</h2>
+      <p class="warn-reco" id="warn-reco">—</p>
+
+      <p class="warn-note" id="warn-note">—</p>
+    </section>
+
+    <section class="warn-card warn-limits">
+      <h2>Límites de esta detección</h2>
+      <ul>
+        <li>Es una <strong>heurística estructural</strong>: compara la forma de la página con patrones conocidos de
+          ventana falsa. Puede equivocarse en los dos sentidos.</li>
+        <li>No consulta ninguna lista de reputación ni ningún servicio externo. <strong>No hay ninguna petición
+            saliente.</strong></li>
+        <li>Una ventana falsa dibujada entera en un <code>canvas</code> o en una imagen puede escapar al detector: si
+          el dominio está pintado, RootCause no puede leerlo.</li>
+        <li>RootCause <strong>no bloquea nada</strong>. No impide enviar el formulario, no cierra la pestaña y no
+          modifica la página. Diagnóstico primero, intervención después.</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <script type="module" src="warning.js"></script>
+</body>
+
+</html>

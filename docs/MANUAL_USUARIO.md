@@ -25,9 +25,10 @@ puntaje de tu equipo con el de otro no significa nada.
 ## 🚦 Resumen
 
 - El semáforo con su recuento de críticos y advertencias.
-- Seis tarjetas de métrica: cookies, sesiones de correo, extensiones activas,
-  ejecutables descargados, permisos de sensor y orígenes con datos. Una tarjeta
-  en `—` significa **superficie no disponible**, no cero.
+- Siete tarjetas de métrica: cookies, sesiones de correo, extensiones activas,
+  ejecutables descargados, permisos de sensor, orígenes con datos y páginas
+  sospechosas. Una tarjeta en `—` significa **superficie no disponible**, no
+  cero.
 - La lista de hallazgos, ordenada por severidad. Cada uno lleva:
   **qué pasa** · **la evidencia concreta** · **qué hacer** (💡).
 
@@ -107,6 +108,50 @@ Está dicho en la propia pestaña.
 
 Ojo: borrar los datos de un origen también **cierra tu sesión** en él.
 
+## 🛡️ Páginas sospechosas
+
+Los eventos de **RootCause Browser Guard**: páginas que dibujaron dentro de sí
+mismas algo con forma de ventana del navegador, y dominios construidos para
+confundirse con un proveedor de identidad conocido.
+
+Esta pestaña solo tiene datos si **activaste la protección** en el popup de la
+extensión. Si no, dirá que la superficie no está disponible y por qué — no un
+cero que parezca "todo limpio".
+
+| Columna | Qué mirar |
+|---|---|
+| **Dominio real** | El dominio **de verdad** de la pestaña. Lo pone la extensión desde la propia pestaña, no la página |
+| **Dominio reclamado** | Lo que esa ventana decía mostrar. Si no coincide con el real, ahí está el engaño |
+| **Tipo de detección** | Ventana falsa (`browser-in-browser-suspected`) o dominio parecido (`phishing-lookalike-domain`) |
+| **Puntaje** | 0-100. Lo **recalcula el panel** desde las señales, no se acepta el que envíe la extensión |
+| **Nivel · confianza** | Advertencia o crítico, y cuánta evidencia independiente lo sostiene |
+| **Señales** | Qué se observó, en claro |
+
+### Qué hacer si aparece algo aquí
+
+**No escribas tu contraseña, tu código de un solo uso ni datos de pago en esa
+ventana.** Si de verdad necesitas entrar a ese servicio, abre una pestaña nueva
+y escribe tú la dirección. Comprueba el dominio en la barra **real** del
+navegador — la de arriba del todo, la que no está dentro de la página.
+
+Una ventana falsa no se puede arrastrar fuera de la página que la dibuja. Ese es
+el truco para reconocerla a ojo: intenta moverla hacia el escritorio. Si no
+sale, no es una ventana.
+
+### Y qué NO significa
+
+Es una **detección heurística y estructural**. No consulta ninguna lista de
+reputación, no hace ninguna petición saliente y **no afirma que el sitio sea
+malicioso**: afirma que esa ventana tiene la forma de una ventana falsa. Puede
+equivocarse en los dos sentidos.
+
+Si conoces el sitio y sabes que es legítimo, el popup tiene **✓ Confiar** para
+marcar ese dominio y dejar de recibir avisos suyos.
+
+**No es detección universal de phishing.** Un sitio de phishing en su propio
+dominio, sin ventana simulada, no dispara nada. Está escrito, variante por
+variante, en [`DETECCION_AMENAZAS.md`](DETECCION_AMENAZAS.md).
+
 ## 🌐 Navegador
 
 Dos tablas:
@@ -116,6 +161,10 @@ Dos tablas:
   más rastreo elimina con menos sitios rotos.
 - **Cobertura de la captura**: qué superficies se leyeron y cuáles no, con el
   motivo. Aquí es donde un verde deja de parecer completo si no lo es.
+
+  Si abres una captura antigua (esquema 1, de la v0.1.0), `pageThreats` aparece
+  como no disponible con el motivo `no-disponible-en-esquema-1`: no es que no se
+  detectara nada, es que entonces todavía no se miraba.
 
 ## 📜 Historial
 
@@ -155,5 +204,5 @@ El botón **📤 Exportar** descarga un informe forense JSON con:
 
 | Atajo | Acción |
 |---|---|
-| `Ctrl` + `1…9` | Saltar a las primeras nueve secciones |
+| `Ctrl` + `1…9` | Saltar a las primeras nueve secciones (Resumen … Navegador) |
 | `F5` | Recargar el panel (comportamiento normal del navegador) |

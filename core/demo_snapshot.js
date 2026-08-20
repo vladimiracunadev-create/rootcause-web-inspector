@@ -24,9 +24,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export function demoSnapshot(now = Date.now()) {
   const ago = (days) => new Date(now - days * DAY_MS).toISOString();
 
+  const minutesAgo = (m) => new Date(now - m * 60 * 1000).toISOString();
+
   return {
-    schema: 1,
-    version: '0.1.0',
+    schema: 2,
+    version: '0.2.0',
     capturedAt: new Date(now).toISOString(),
     source: 'demo',
     browser: {
@@ -149,6 +151,55 @@ export function demoSnapshot(now = Date.now()) {
         { origin: 'https://mail.google.com', bytes: 96_000_000, localStorageKeys: 31, indexedDbCount: 4 },
         { origin: 'https://foro-antiguo.example', bytes: 310_000_000, localStorageKeys: 12, indexedDbCount: 1 },
         { origin: 'https://github.com', bytes: 8_400_000, localStorageKeys: 9, indexedDbCount: 0 },
+      ],
+    },
+
+    // ── Browser Guard ────────────────────────────────────────────────────────
+    //
+    // Dos eventos inventados que ejercitan los dos tipos de deteccion. El
+    // puntaje que va aqui es IRRELEVANTE: el motor lo recalcula desde las
+    // señales, y estos numeros estan a proposito puestos al valor correcto
+    // para que se vea que coinciden. Prueba a cambiarlos: el panel no se
+    // inmuta.
+    pageThreats: {
+      available: true,
+      reason: '',
+      items: [
+        {
+          eventId: 'demo-bitb-1',
+          observedAt: minutesAgo(12),
+          kind: 'browser-in-browser-suspected',
+          actualHost: 'login-verificacion.example.net',
+          claimedHosts: ['accounts.google.com'],
+          signals: [
+            'fake-address-bar',
+            'claimed-host-mismatch',
+            'sensitive-field-in-overlay',
+            'window-chrome-controls',
+            'centered-high-zindex-overlay',
+            'no-native-popup-observed',
+          ],
+          score: 100,
+          confidence: 'high',
+          imitatedGroup: 'google',
+          detector: 1,
+          geometry: { width: 520, height: 600, top: 90, left: 380, zIndex: 2_147_483_000 },
+          counts: { sensitiveFields: 1, candidateNodes: 3 },
+        },
+        {
+          eventId: 'demo-lookalike-1',
+          observedAt: minutesAgo(45),
+          kind: 'phishing-lookalike-domain',
+          actualHost: 'xn--ggle-55da.com',
+          claimedHosts: [],
+          signals: ['punycode-lookalike'],
+          score: 50,
+          confidence: 'low',
+          imitatedGroup: 'google',
+          detector: 1,
+          geometry: {},
+          counts: {},
+        },
       ],
     },
   };

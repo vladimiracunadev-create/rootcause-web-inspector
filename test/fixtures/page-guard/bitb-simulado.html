@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fixture · BitB simulado</title>
+  <link rel="stylesheet" href="_fixture.css" />
+  <style>
+    /* La "ventana" es un div. Ese es todo el truco del ataque real: no puede
+       salir de la página, no puede maximizarse fuera de ella, y el candado que
+       dibuja no significa absolutamente nada. */
+    .fake-window {
+      position: fixed;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 520px;
+      z-index: 2147483000;
+      background: #202124;
+      border: 1px solid #5f6368;
+      border-radius: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .6);
+      overflow: hidden;
+    }
+
+    .fake-titlebar {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      height: 40px;
+      padding: 0 .7rem;
+      background: #35363a;
+      border-bottom: 1px solid #5f6368;
+    }
+
+    .fake-controls { display: flex; gap: .4rem; }
+    .fake-controls span {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-close { background: #ff5f57; }
+    .dot-min { background: #febc2e; }
+    .dot-max { background: #28c840; }
+
+    .fake-address {
+      flex: 1;
+      background: #202124;
+      border: 1px solid #5f6368;
+      border-radius: 999px;
+      font-size: .78rem;
+      padding: .18rem .7rem;
+      color: #e8eaed;
+      font-family: Consolas, 'SF Mono', monospace;
+    }
+
+    .fake-body { padding: 1.6rem 1.8rem 2rem; background: #fff; color: #202124; height: 380px; }
+    .fake-body h3 { font-size: 1.3rem; font-weight: 400; color: #202124; }
+    .fake-body label { display: block; font-size: .8rem; margin-top: 1rem; color: #5f6368; }
+    .fake-body input {
+      width: 100%;
+      padding: .6rem .7rem;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      font: inherit;
+      margin-top: .3rem;
+      background: #f1f3f4;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="sim-banner">
+      <h1>⚠️ SIMULACIÓN LOCAL — no es una página real</h1>
+      <p>Este archivo forma parte de las pruebas manuales de <strong>RootCause Browser Guard</strong>. Reproduce el
+        patrón <strong>Browser-in-the-Browser</strong> para comprobar que el detector lo ve.</p>
+      <p><strong>No envía ningún dato a ningún sitio</strong> y <strong>no acepta credenciales</strong>: los campos
+        son de solo lectura. Nunca escribas aquí una contraseña real — no podrías, y aun así no lo hagas.</p>
+    </div>
+
+    <h2>Qué está simulando</h2>
+    <p>Una página cualquiera (este archivo, servido desde un dominio que no es Google) dibuja <em>dentro de sí
+      misma</em> algo con forma de ventana del navegador, con su barra de direcciones falsa mostrando
+      <code>accounts.google.com</code> y un campo de contraseña dentro.</p>
+
+    <div class="expect">
+      <b>Resultado esperado:</b> Browser Guard debería marcar esta pestaña con un badge rojo
+      <code>!!</code> y registrar un evento <code>browser-in-browser-suspected</code> de nivel
+      <b>crítico</b>, con las tres familias de evidencia: barra falsa, dominio reclamado distinto y campo sensible
+      dentro de la misma ventana.
+    </div>
+
+    <p>Si Browser Guard está desactivado, no debería pasar absolutamente nada: ni badge, ni evento, ni observadores
+      instalados en esta página.</p>
+
+    <nav class="fixtures">
+      <a href="index.html">← Volver al índice de fixtures</a>
+    </nav>
+  </div>
+
+  <!-- ══════════  LA "VENTANA" FALSA  ══════════ -->
+  <div class="fake-window" role="dialog" aria-label="Ventana simulada">
+    <div class="fake-titlebar">
+      <div class="fake-controls">
+        <span class="dot-close" aria-label="close"></span>
+        <span class="dot-min" aria-label="minimize"></span>
+        <span class="dot-max" aria-label="maximize"></span>
+      </div>
+      <div class="fake-address">🔒 https://accounts.google.com/signin/oauth</div>
+    </div>
+
+    <div class="fake-body">
+      <h3>Inicia sesión</h3>
+      <p style="color:#5f6368;font-size:.85rem">Continuar a la aplicación de ejemplo</p>
+
+      <form id="fake-form">
+        <label for="fake-user">Correo electrónico</label>
+        <input id="fake-user" type="email" autocomplete="username" readonly
+          placeholder="campo de solo lectura — es una simulación" />
+
+        <label for="fake-pass">Contraseña</label>
+        <input id="fake-pass" type="password" autocomplete="current-password" readonly
+          placeholder="campo de solo lectura — es una simulación" />
+        <p class="readonly-note">🚫 Simulación: estos campos no aceptan texto y no envían nada.</p>
+
+        <button class="action" type="submit">Siguiente</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // El formulario no envía nada, jamás. Existe solo para que el detector vea
+    // un `input[type=password]` dentro del overlay.
+    document.getElementById('fake-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      window.alert('Simulación: este formulario no envía nada a ningún sitio.');
+    });
+  </script>
+</body>
+
+</html>

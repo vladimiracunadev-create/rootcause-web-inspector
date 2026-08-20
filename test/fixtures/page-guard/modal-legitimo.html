@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fixture · modal de login legítimo</title>
+  <link rel="stylesheet" href="_fixture.css" />
+  <style>
+    .modal {
+      position: fixed;
+      top: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 420px;
+      z-index: 9000;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 1.6rem 1.8rem 2rem;
+    }
+    .modal h3 { font-size: 1.1rem; }
+    .modal label { display: block; font-size: .8rem; margin-top: 1rem; color: #8b949e; }
+    .modal input {
+      width: 100%;
+      padding: .5rem .6rem;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      background: #010409;
+      color: #e6edf3;
+      font: inherit;
+      margin-top: .3rem;
+    }
+    .modal-close {
+      position: absolute;
+      top: .7rem;
+      right: .9rem;
+      background: none;
+      border: 0;
+      color: #8b949e;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="sim-banner">
+      <h1>⚠️ SIMULACIÓN LOCAL — no es una página real</h1>
+      <p>Fixture de <strong>falso positivo</strong> para RootCause Browser Guard. Es un modal de inicio de sesión
+        <strong>legítimo</strong>: del mismo origen, sin barra de direcciones falsa y sin reclamar ningún dominio
+        ajeno.</p>
+      <p><strong>No envía ningún dato</strong> y el campo de contraseña es de <strong>solo lectura</strong>.</p>
+    </div>
+
+    <h2>Qué está simulando</h2>
+    <p>Lo que hacen miles de sitios normales: un modal centrado, por encima del contenido, con un campo de
+      contraseña. No dice ser otro dominio, así que no es Browser-in-the-Browser.</p>
+
+    <div class="expect">
+      <b>Resultado esperado:</b> <b>ningún hallazgo</b>. Ni badge, ni evento, ni entrada en «Páginas sospechosas».
+      Browser-in-the-Browser exige que la ventana <em>afirme</em> ser otro dominio; sin esa afirmación, un modal
+      —por muy dibujado que esté— no es un BitB y RootCause no lo llama así.
+    </div>
+
+    <nav class="fixtures">
+      <a href="index.html">← Volver al índice de fixtures</a>
+    </nav>
+  </div>
+
+  <div class="modal" role="dialog" aria-label="Iniciar sesión">
+    <button class="modal-close" aria-label="Cerrar" type="button">×</button>
+    <h3>Entrar en tu cuenta</h3>
+    <p style="font-size:.85rem">Este modal pertenece a este mismo sitio.</p>
+
+    <form id="modal-form">
+      <label for="m-user">Usuario</label>
+      <input id="m-user" type="text" autocomplete="username" readonly placeholder="solo lectura — simulación" />
+
+      <label for="m-pass">Contraseña</label>
+      <input id="m-pass" type="password" autocomplete="current-password" readonly
+        placeholder="solo lectura — simulación" />
+      <p class="readonly-note">🚫 Simulación: estos campos no aceptan texto y no envían nada.</p>
+
+      <button class="action" type="submit">Entrar</button>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById('modal-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      window.alert('Simulación: este formulario no envía nada a ningún sitio.');
+    });
+  </script>
+</body>
+
+</html>

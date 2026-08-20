@@ -9,6 +9,41 @@ mismo, sin creernos.
 
 ---
 
+## Corrección importante desde la v0.2.0
+
+Hasta la v0.1.0 este producto afirmaba, en varios sitios, que **no lee las
+páginas**. Con la llegada de RootCause Browser Guard esa frase dejó de ser
+exacta, y una afirmación absoluta que ya no es cierta es peor que no haber
+afirmado nada. Así que se corrige, y la nueva afirmación es la verificable:
+
+> **RootCause Browser Guard analiza localmente geometría, atributos
+> estructurales, tipos de campo y posibles nombres de dominio visibles. Nunca
+> recoge valores introducidos por el usuario, texto libre, HTML completo,
+> imágenes, capturas de pantalla ni contenido de correo. Solo conserva evidencia
+> mínima cuando existe un evento sospechoso.**
+
+Tres precisiones más, porque el diablo está justo ahí:
+
+1. **Browser Guard viene desactivado.** Requiere activación informada del
+   usuario desde el popup, que explica qué se analiza y qué no se lee **antes**
+   de dejar activarlo. Con la protección apagada, el content script **no
+   instala ningún observador y no mira el DOM**.
+2. **Sí se examina texto, y así de acotado.** El detector puede leer el
+   `textContent` de la franja superior de una ventana candidata —como mucho
+   **240 caracteres**— y **exclusivamente para extraer nombres de host**. El
+   texto original se descarta en la misma función: no se envía al service
+   worker, no se persiste y no aparece en ningún snapshot ni export.
+3. **Nunca se lee `.value`.** Ni de un `input`, ni de un `textarea`, ni de un
+   elemento editable. Lo que se mira es el **tipo** del campo
+   (`type="password"`, `autocomplete="one-time-code"`, `cc-number`), jamás su
+   contenido.
+
+Todo esto no es una promesa: lo comprueba
+[`scripts/check-page-guard-privacy.mjs`](../scripts/check-page-guard-privacy.mjs)
+en cada push, en cada PR y en cada release. Ver la sección 5 más abajo.
+
+---
+
 ## Qué datos se leen
 
 | Dato | Se lee | **No** se lee |
@@ -20,6 +55,7 @@ mismo, sin creernos.
 | Permisos de sitio | Origen y estado de cámara/micrófono/ubicación/notificaciones | Nada más |
 | Almacenamiento | Bytes usados y número de claves, por origen abierto | El contenido de `localStorage` o IndexedDB |
 | Navegador | Nombre, versión, plataforma, idioma, DNT, cookies de terceros | Historial de navegación, marcadores, contraseñas |
+| **Páginas** (Browser Guard, opt-in) | Geometría de ventanas flotantes, atributos estructurales, *tipos* de campo y hostnames visibles en la franja superior de una ventana sospechosa | **Lo que escribes**, texto libre, HTML, imágenes, capturas, el DOM completo, el contenido de tu correo |
 
 **El valor de las cookies nunca se recoge.** Es la renuncia más importante del
 producto: el valor de una cookie de sesión *es* la credencial. Un informe
@@ -46,6 +82,29 @@ En Windows: `%USERPROFILE%\.rootcause-web\`.
 El historial **no guarda las cookies crudas**: guarda el veredicto, el puntaje y
 los hallazgos con su evidencia resumida. Sirve para ver cómo evoluciona el
 estado, no para acumular todo lo que tuviste.
+
+### Qué guarda Browser Guard, exactamente
+
+En `chrome.storage.local` de la extensión, y **solo** cuando un evento supera el
+umbral de advertencia. Una navegación normal **no deja ningún rastro**.
+
+| Se guarda | No se guarda |
+|---|---|
+| `eventId` efímero | Identificadores permanentes de pestaña |
+| `observedAt` (fecha y hora) | La URL completa |
+| `kind` (`browser-in-browser-suspected` / `phishing-lookalike-domain`) | Rutas, query strings ni fragmentos |
+| `actualHost` — solo el **hostname** | Títulos de página |
+| `claimedHosts` — máximo **cinco** hostnames | Texto libre de ninguna clase |
+| Señales normalizadas | Valores de formulario |
+| Puntaje recalculable y confianza | HTML, capturas ni imágenes |
+| Versión del detector | Páginas normales visitadas |
+
+Límites duros: **máximo 100 eventos**, **retención de 24 horas** por defecto,
+deduplicación por dominio + tipo de evento + señales. Se borra entero desde el
+popup («🗑 Borrar») y desaparece solo al caducar.
+
+**No existe un historial general de navegación.** Este producto no lo tiene, no
+lo construye y no lo quiere.
 
 ---
 
@@ -94,7 +153,34 @@ Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'
 Sin CDNs, sin fuentes de Google, sin analytics. Todo lo que se muestra viene de
 tu propio disco.
 
-### 4 · Cero dependencias
+### 4 · La frontera de Browser Guard es ejecutable
+
+[`scripts/check-page-guard-privacy.mjs`](../scripts/check-page-guard-privacy.mjs)
+corre en cada push, en cada PR y en cada release, y **tumba el build** si algún
+archivo de Browser Guard incorpora:
+
+- `.value` sobre inputs, textareas o elementos editables;
+- `innerHTML`, `outerHTML`, `insertAdjacentHTML` o `document.write`;
+- captura de pestaña o de pantalla, `getDisplayMedia`, `MediaRecorder`;
+- rasterizado de canvas (`toDataURL`, `getImageData`, `toBlob`) — la puerta de
+  atrás del OCR;
+- listeners de teclado, pegado, `input` o `change`;
+- `FormData`;
+- `webRequest` o `declarativeNetRequest`;
+- `eval` o `new Function`;
+- **cualquier** sumidero de red, ni siquiera loopback;
+- un descriptor con claves nuevas, o con claves con forma de texto libre.
+
+Además comprueba que la lista de claves que salen de la página **coincide** con
+la declarada en el motor, que la lectura de `textContent` está **acotada** al
+límite declarado, y que el manifiesto mantiene el content script en mundo
+aislado y `notifications` como permiso **opcional**.
+
+```bash
+node scripts/check-page-guard-privacy.mjs
+```
+
+### 5 · Cero dependencias
 
 `package.json` no declara ninguna. No hay `node_modules`, no hay
 `package-lock.json`, y CI falla si aparecen. Lo que no se instala no puede
@@ -118,6 +204,10 @@ podría hablarle al panel. Un token compartido lo cierra y está en
 ---
 
 ## Borrar todo
+
+Desde el popup de la extensión: **🛡️ Protección contra páginas falsas → 🗑
+Borrar** elimina el historial de Browser Guard. Desactivar el interruptor
+además **desinstala los observadores** de todas las páginas.
 
 Desde el panel: pestaña **Historial → 🗑 Borrar historial**.
 

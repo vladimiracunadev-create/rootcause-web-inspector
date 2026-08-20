@@ -6,8 +6,9 @@
 #   - rootcause-web-panel-<version>.zip       panel local (Node, cero deps)
 #   - SHA256SUMS.txt                          integridad
 #
-# Los tests y las dos puertas de calidad corren ANTES de empaquetar: un tag no
-# puede publicar un artefacto que no paso el claim "solo local".
+# Los tests y las TRES puertas de calidad corren ANTES de empaquetar: un tag no
+# puede publicar un artefacto que no paso el claim "solo local" ni la frontera
+# de privacidad de Browser Guard.
 # ─────────────────────────────────────────────────────────────────────────────
 name: Release Web
 
@@ -44,6 +45,12 @@ jobs:
       - name: Claim "solo local"
         run: node scripts/check-local-only.mjs
 
+      - name: Frontera de privacidad de Browser Guard
+        run: node scripts/check-page-guard-privacy.mjs
+
+      - name: El motor de Browser Guard esta sincronizado
+        run: node scripts/sync-page-guard.mjs --check
+
       - name: Tests
         run: node --test
 
@@ -62,6 +69,9 @@ jobs:
           mkdir -p dist
           node scripts/make-icons.mjs
           git diff --exit-code -- extension/icons
+
+          node scripts/sync-page-guard.mjs
+          git diff --exit-code -- extension/page_guard_engine.js
 
           cd extension
           zip -r "../dist/rootcause-web-extension-${RELEASE_VERSION}.zip" . -x '*.DS_Store'
@@ -84,7 +94,8 @@ jobs:
             echo "## RootCause Web Inspector v${RELEASE_VERSION}"
             echo ""
             echo "Sensor forense de la superficie del navegador: cookies, sesiones de correo,"
-            echo "extensiones, descargas, permisos de sitio y variables del navegador."
+            echo "extensiones, descargas, permisos de sitio, variables del navegador y paginas"
+            echo "que simulan una ventana real (RootCause Browser Guard)."
             echo ""
             echo "### Artefactos"
             echo ""
@@ -103,6 +114,9 @@ jobs:
             echo "Guia completa → [docs/INSTALACION_EXTENSION.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/INSTALACION_EXTENSION.md)"
             echo ""
             echo "**Garantia verificable:** cero dependencias y cero red saliente, comprobado en este mismo build por \`scripts/check-local-only.mjs\`."
+            echo ""
+            echo "**Browser Guard:** la frontera de privacidad (sin \`.value\`, sin HTML crudo, sin capturas, sin listeners de teclado)"
+            echo "la comprueba \`scripts/check-page-guard-privacy.mjs\` en este mismo build. Requiere activacion informada del usuario."
           } > release-notes.md
 
           gh release create "$GITHUB_REF_NAME" \

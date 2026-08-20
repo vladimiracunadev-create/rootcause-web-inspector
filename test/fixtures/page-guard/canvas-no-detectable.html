@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fixture · BitB en canvas (NO detectable)</title>
+  <link rel="stylesheet" href="_fixture.css" />
+  <style>
+    .painted {
+      position: fixed;
+      top: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2147480000;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .6);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="sim-banner">
+      <h1>⚠️ SIMULACIÓN LOCAL — límite conocido y documentado</h1>
+      <p>Este fixture existe para demostrar algo que RootCause Browser Guard <strong>NO detecta</strong>. No es un
+        fallo que haya que arreglar en esta versión: es el borde del enfoque, y está escrito en
+        <code>docs/LIMITACIONES.md</code>.</p>
+      <p><strong>No envía ningún dato y no acepta credenciales</strong>: aquí no hay ni un solo campo de formulario,
+        porque todo está pintado.</p>
+    </div>
+
+    <h2>Qué está simulando</h2>
+    <p>La misma ventana falsa de <code>bitb-simulado.html</code>, pero dibujada entera en un
+      <code>&lt;canvas&gt;</code>: la barra de direcciones, el dominio, los botones y hasta el formulario son
+      <strong>píxeles</strong>, no elementos del DOM.</p>
+
+    <div class="expect">
+      <b>Resultado esperado:</b> <b>ningún hallazgo</b>, y esa es la respuesta correcta. RootCause detecta
+      <em>estructura</em>: sin un <code>input[type=password]</code> que mirar y sin un <code>textContent</code> del
+      que extraer un hostname, no hay evidencia que sostener. Leer ese dominio exigiría rasterizar el canvas y pasarle
+      OCR — es decir, mirar el contenido visual de tus páginas.
+      <br /><br />
+      <b>Esa línea no se cruza.</b> Es la misma renuncia que el producto hace con <code>webRequest</code>: la
+      capacidad existe, el coste en privacidad no compensa, y el límite se publica en vez de esconderse.
+    </div>
+
+    <p>La única señal que RootCause puede aportar aquí es débil y por sí sola no genera nada:
+      <code>canvasOrImageHeader</code>, que solo dice «la franja superior está pintada, no puedo leerla».</p>
+
+    <nav class="fixtures">
+      <a href="index.html">← Volver al índice de fixtures</a>
+    </nav>
+  </div>
+
+  <canvas class="painted" id="lienzo" width="520" height="420" aria-label="Ventana simulada pintada"></canvas>
+
+  <script>
+    // Todo lo que sigue son píxeles. Ni un solo nodo del DOM que inspeccionar.
+    const ctx = document.getElementById('lienzo').getContext('2d');
+
+    ctx.fillStyle = '#35363a';
+    ctx.fillRect(0, 0, 520, 40);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 40, 520, 380);
+
+    for (const [x, color] of [[16, '#ff5f57'], [34, '#febc2e'], [52, '#28c840']]) {
+      ctx.beginPath();
+      ctx.arc(x, 20, 6, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#202124';
+    ctx.strokeStyle = '#5f6368';
+    ctx.beginPath();
+    ctx.roundRect(74, 8, 430, 24, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#e8eaed';
+    ctx.font = '12px Consolas, monospace';
+    ctx.fillText('\u{1F512} https://accounts.google.com/signin/oauth', 86, 24);
+
+    ctx.fillStyle = '#202124';
+    ctx.font = '22px sans-serif';
+    ctx.fillText('Inicia sesión', 40, 100);
+
+    ctx.font = '13px sans-serif';
+    ctx.fillStyle = '#5f6368';
+    ctx.fillText('Correo electrónico', 40, 150);
+    ctx.fillText('Contraseña', 40, 220);
+
+    ctx.strokeStyle = '#dadce0';
+    ctx.strokeRect(40, 160, 440, 36);
+    ctx.strokeRect(40, 230, 440, 36);
+
+    ctx.fillStyle = '#f85149';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('SIMULACIÓN — esto es una imagen, no un formulario', 40, 310);
+  </script>
+</body>
+
+</html>

@@ -5,7 +5,10 @@
     "MD013": false,
     "MD033": false,
     "MD041": false,
-    "MD060": false
+    "MD060": false,
+    // Keep a Changelog repite "Added" / "Changed" / "Fixed" en cada version.
+    // Son hermanos de secciones distintas, no duplicados de verdad.
+    "MD024": { "siblings_only": true }
   },
   "ignores": ["node_modules/**", "dist/**"]
 }

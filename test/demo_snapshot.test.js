@@ -17,7 +17,7 @@ describe('snapshot de demostracion', () => {
     assert.equal(demoSnapshot().source, 'demo');
   });
 
-  test('trae las seis superficies disponibles', () => {
+  test('trae todas las superficies del modelo disponibles', () => {
     const snap = demoSnapshot();
     for (const surface of SURFACES) {
       assert.equal(snap[surface].available, true, `${surface} deberia estar disponible`);
@@ -30,9 +30,9 @@ describe('snapshot de demostracion', () => {
     assert.ok(!ids.includes('surface-unavailable'));
   });
 
-  test('ejercita al menos ocho familias de regla distintas', () => {
+  test('ejercita al menos diez familias de regla distintas', () => {
     const ids = new Set(evaluate(demoSnapshot()).findings.map((f) => f.id));
-    assert.ok(ids.size >= 8, `solo dispara ${ids.size} reglas: ${[...ids].join(', ')}`);
+    assert.ok(ids.size >= 10, `solo dispara ${ids.size} reglas: ${[...ids].join(', ')}`);
   });
 
   test('da un veredicto critico: un panel de demostracion en verde no enseña nada', () => {
@@ -44,6 +44,26 @@ describe('snapshot de demostracion', () => {
     const ids = evaluate(demoSnapshot()).findings.map((f) => f.id);
     assert.ok(ids.includes('download-executable'));
     assert.ok(ids.includes('download-insecure-origin'));
+  });
+
+  test('ejercita los dos tipos de deteccion de Browser Guard', () => {
+    // Si la demo no enseña Browser Guard, la funcion mas nueva del producto es
+    // invisible para quien evalua el panel antes de instalar nada.
+    const ids = evaluate(demoSnapshot()).findings.map((f) => f.id);
+    assert.ok(ids.includes('browser-in-browser-suspected'));
+    assert.ok(ids.includes('phishing-lookalike-domain'));
+  });
+
+  test('los eventos de Browser Guard no llevan contenido de pagina', () => {
+    const permitido = new Set([
+      'eventId', 'observedAt', 'kind', 'actualHost', 'claimedHosts', 'signals',
+      'score', 'confidence', 'imitatedGroup', 'detector', 'geometry', 'counts',
+    ]);
+    for (const event of demoSnapshot().pageThreats.items) {
+      for (const key of Object.keys(event)) {
+        assert.ok(permitido.has(key), `la demo enseña una clave no permitida: ${key}`);
+      }
+    }
   });
 
   test('es determinista para un mismo instante', () => {

@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "RootCause Web Inspector — colector",
   "short_name": "RootCause",
-  "version": "0.1.0",
-  "description": "Lee la superficie del navegador (cookies, sesiones de correo, extensiones, descargas, permisos) y la envia SOLO al panel local en 127.0.0.1. Sin servidores propios.",
+  "version": "0.2.0",
+  "description": "Lee la superficie del navegador (cookies, sesiones de correo, extensiones, descargas, permisos) y avisa de ventanas falsas del navegador. Todo se queda en 127.0.0.1.",
   "author": "Vladimir Acuna",
   "minimum_chrome_version": "114",
   "icons": {
@@ -24,6 +24,20 @@
     "service_worker": "background.js",
     "type": "module"
   },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "exclude_matches": [
+        "http://127.0.0.1/*",
+        "http://localhost/*"
+      ],
+      "js": ["page_guard_content.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": false,
+      "world": "ISOLATED"
+    }
+  ],
   "permissions": [
     "cookies",
     "management",
@@ -33,6 +47,9 @@
     "tabs",
     "scripting",
     "alarms"
+  ],
+  "optional_permissions": [
+    "notifications"
   ],
   "host_permissions": [
     "http://127.0.0.1/*",

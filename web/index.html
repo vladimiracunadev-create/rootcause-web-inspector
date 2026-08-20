@@ -33,6 +33,7 @@
       <button class="nav-item" data-panel="descargas"><span class="nav-icon">⬇️</span> Descargas <span class="nav-count" data-count="downloads">—</span></button>
       <button class="nav-item" data-panel="permisos"><span class="nav-icon">🎛️</span> Permisos <span class="nav-count" data-count="sitePermissions">—</span></button>
       <button class="nav-item" data-panel="almacenamiento"><span class="nav-icon">🗃️</span> Almacenamiento <span class="nav-count" data-count="storage">—</span></button>
+      <button class="nav-item" data-panel="paginas"><span class="nav-icon">🛡️</span> Páginas sospechosas <span class="nav-count" data-count="pageThreats">—</span></button>
       <button class="nav-item" data-panel="navegador"><span class="nav-icon">🌐</span> Navegador</button>
       <button class="nav-item" data-panel="historial"><span class="nav-icon">📜</span> Historial</button>
       <button class="nav-item" data-panel="configuracion"><span class="nav-icon">⚙️</span> Configuración</button>
@@ -40,7 +41,7 @@
     </nav>
 
     <div class="sidebar-foot">
-      <p id="foot-version">v0.1.0</p>
+      <p id="foot-version">v0.2.0</p>
       <p>Solo 127.0.0.1 · sin telemetría</p>
     </div>
   </aside>
@@ -155,6 +156,30 @@
         <div class="table-wrap" id="storage-table"></div>
       </section>
 
+      <!-- ── Páginas sospechosas ──────────────────────────────────────────── -->
+      <section class="panel" id="panel-paginas" hidden>
+        <h2 class="section-title">🛡️ Páginas sospechosas</h2>
+        <p class="section-sub">Eventos de <strong>RootCause Browser Guard</strong>: páginas que dibujaron dentro de sí
+          mismas algo con forma de ventana del navegador, y dominios construidos para confundirse con un proveedor de
+          identidad conocido. Es una <strong>detección heurística y estructural</strong>: no consulta ninguna lista de
+          reputación, no hay ninguna petición saliente y no afirma que un sitio sea malicioso.</p>
+
+        <div class="demo-banner" id="guard-notice">
+          <span>ℹ️</span>
+          <span>El puntaje que ves aquí lo <strong>recalcula el panel</strong> desde las señales, no se acepta el que
+            envía la extensión. Un emisor manipulado no puede inflar ni apagar un hallazgo.
+            Detalle en <code>docs/HEURISTICAS.md</code>.</span>
+        </div>
+
+        <div class="table-wrap" id="pagethreats-table"></div>
+
+        <h3 class="section-title">Qué NO detecta</h3>
+        <p class="section-sub">Una ventana falsa pintada entera en <code>canvas</code> o en una imagen puede escapar:
+          si el dominio está dibujado, RootCause no puede leerlo. Tampoco cubre páginas internas del navegador ni
+          sitios donde la extensión no puede inyectarse. Lista completa en
+          <code>docs/LIMITACIONES.md</code>.</p>
+      </section>
+
       <!-- ── Navegador ────────────────────────────────────────────────────── -->
       <section class="panel" id="panel-navegador" hidden>
         <h2 class="section-title">🌐 Variables del navegador</h2>
@@ -198,8 +223,22 @@
           navegador guarda, deja entrar o deja salir puede ser el primer indicio de que algo está ocurriendo.</p>
 
         <h3>Qué NO es</h3>
-        <p>No es antivirus ni EDR. No elimina nada, no bloquea nada y no lee el contenido de tu correo ni de tus
-          páginas. Es el indicio temprano que te dice <strong>dónde mirar</strong>.</p>
+        <p>No es antivirus ni EDR. No elimina nada, no bloquea nada y no lee el contenido de tu correo. Es el indicio
+          temprano que te dice <strong>dónde mirar</strong>.</p>
+
+        <h3>Qué analiza RootCause Browser Guard</h3>
+        <p>Desde v0.2.0, y <strong>solo si tú lo activas</strong>, RootCause analiza localmente la
+          <strong>estructura</strong> de las páginas para detectar ventanas que simulan una ventana real del navegador
+          (Browser-in-the-Browser) y dominios construidos para confundirse con un proveedor de identidad conocido.</p>
+        <ul>
+          <li>Analiza geometría, atributos estructurales, <em>tipos</em> de campo y los nombres de dominio visibles en
+            la franja superior de una ventana sospechosa.</li>
+          <li><strong>Nunca</strong> recoge valores introducidos por el usuario, texto libre, HTML completo, imágenes,
+            capturas de pantalla ni contenido de correo.</li>
+          <li>Solo conserva evidencia mínima cuando existe un evento sospechoso.</li>
+          <li>Es una detección <strong>heurística</strong>. No es detección universal de phishing:
+            <code>docs/DETECCION_AMENAZAS.md</code> dice exactamente qué variantes detecta y cuáles no.</li>
+        </ul>
 
         <h3>Garantías verificables</h3>
         <ul>
@@ -224,7 +263,7 @@
             — esta edición</li>
         </ul>
 
-        <p class="topbar-meta">Vladimir Acuña · Apache 2.0 · <span id="about-version">v0.1.0</span></p>
+        <p class="topbar-meta">Vladimir Acuña · Apache 2.0 · <span id="about-version">v0.2.0</span></p>
       </section>
 
     </main>

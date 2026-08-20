@@ -1,8 +1,10 @@
 # Estrategia de tests
 
 ```bash
-node --test              # toda la suite
+node --test                                  # toda la suite: 160 tests
 node --test test/rule_engine.test.js
+node --test test/page_guard_engine.test.js     # motor de Browser Guard: 55 tests
+node --test test/page_guard_background.test.js # service worker: 23 tests
 ```
 
 Sin framework externo: `node:test` y `node:assert/strict`, nativos desde Node 18.
@@ -15,11 +17,66 @@ Coherente con la regla de cero dependencias
 
 | Archivo | Cubre | Por qué importa |
 |---|---|---|
-| `test/rule_engine.test.js` | Las 12 familias de regla, umbrales, veredicto y puntaje | Es el corazón del producto: si una regla se rompe, el semáforo miente |
+| `test/rule_engine.test.js` | Las 16 familias de regla, umbrales, veredicto y puntaje | Es el corazón del producto: si una regla se rompe, el semáforo miente |
 | `test/server.test.js` | API HTTP real + las cuatro guardas de seguridad | Las guardas son lo único entre tu evidencia y cualquier web abierta |
 | `test/history_store.test.js` | Persistencia, retención, corrupción y configuración | El historial es evidencia; perderlo o no poder leerlo lo invalida |
 | `test/snapshot_json.test.js` | JSON canónico, huella SHA-256 y detección de manipulación | Un export sin integridad verificable no es forense |
 | `test/demo_snapshot.test.js` | Que la demo esté marcada como demo y ejercite las reglas | Un dato falso presentado como real sería el peor fallo posible |
+| `test/page_guard_engine.test.js` | El motor de Browser Guard: los 18 casos de la especificación, homógrafos, normalización estricta y sincronía de la copia | Es la única capa que mira dentro de una página: la mitad de sus tests prueban lo que **no** hace |
+| `test/page_guard_background.test.js` | La correlación en el service worker, contra un `chrome.*` simulado | Es la capa que decide el dominio real y qué se persiste; sin navegador no se probaría nunca |
+
+### Los 18 casos de Browser Guard
+
+Se corresponden uno a uno con la especificación, y están numerados en el propio
+archivo para que se puedan cotejar sin leer código:
+
+| # | Caso | Resultado esperado |
+|---|---|---|
+| 1 | BitB crítico: página ajena, barra falsa de Google y contraseña | `critical`, 100/100, confianza alta, 3 familias |
+| 2 | Modal de login legítimo del mismo origen | **Sin evento** |
+| 3 | Banner de cookies con `z-index` alto | **Sin evento** |
+| 4 | Overlay visual sin campos sensibles | `warning`, nunca `critical` |
+| 5 | Formulario de contraseña normal | **Sin evento** |
+| 6 | Dominio Punycode parecido a uno protegido | `warning`, 50/100 |
+| 7 | Dominio tipográficamente parecido, no idéntico | 35/100 → **no advierte** |
+| 8 | Subdominio legítimo de un dominio protegido | **Sin evento** |
+| 9 | La falta de popup real, por sí sola | **Sin evento** |
+| 10 | Evento con campos adicionales (HTML, captura, valor escrito, URL) | Se **descartan** |
+| 11 | Arreglos y cadenas excesivos | Quedan **acotados** |
+| 12 | Snapshot del esquema 1 | Sigue funcionando |
+| 13 | Snapshot del esquema 2 sin `pageThreats` | Diagnóstico **PARCIAL** explícito |
+| 14 | Evento limpio | **No se persiste** |
+| 15 | Eventos duplicados | **Un** aviso, no cincuenta |
+| 16 | Puntaje recibido manipulado | El core lo **recalcula** |
+| 17 | Evento crítico | Veredicto crítico y evidencia completa |
+| 18 | Export forense | Evidencia mínima, **cero** contenido de página |
+
+---
+
+## Fixtures manuales
+
+`test/fixtures/page-guard/` contiene cinco páginas para probar Browser Guard en
+un Chromium real. **Ninguna envía datos y ninguna acepta credenciales**: todos
+los campos de contraseña son de solo lectura, y cada una lleva un aviso visible
+de que es una simulación.
+
+```bash
+node scripts/serve-fixtures.mjs
+# abre http://fixtures.localhost:8099/
+```
+
+Se sirven desde `fixtures.localhost` a propósito: el content script **excluye**
+`127.0.0.1` y `localhost` —donde vive el panel—, así que en esos orígenes no se
+analizaría nada. Chromium resuelve cualquier `*.localhost` a loopback, así que
+el tráfico sigue sin salir del equipo.
+
+| Fixture | Qué prueba | Esperado |
+|---|---|---|
+| `bitb-simulado.html` | Browser-in-the-Browser completo | 🔴 crítico |
+| `modal-legitimo.html` | Falso positivo: modal del mismo origen | 🟢 sin hallazgo |
+| `banner-cookies.html` | Falso positivo: `z-index` máximo | 🟢 sin hallazgo |
+| `popup-real.html` | Evasión: abre una ventana real con `window.open` | 🟡 el evento se emite igual |
+| `canvas-no-detectable.html` | **Límite documentado**: BitB pintado en canvas | ⚪ no detectable, y así debe ser |
 
 ### Regla de diseño de los tests
 
@@ -42,6 +99,11 @@ romper sin darse cuenta:
 | «un `thirdPartyCookies` desconocido no inventa un hallazgo» | No se afirma nada sobre un dato que no se tiene |
 | «esta marcado como demo» | La demo nunca puede confundirse con datos reales |
 | «rechaza un Host que no sea loopback» | La defensa contra DNS rebinding |
+| «un modal legítimo del mismo origen no es BitB» | Browser-in-the-Browser se define por afirmar ser **otro** origen |
+| «la falta de popup real no genera hallazgo» | Una página puede abrir una ventana real solo para evadir la correlación |
+| «el core recalcula el puntaje» | Nadie infla ni apaga un hallazgo editando un número |
+| «el export no contiene contenido de página» | La frontera de privacidad de Browser Guard, comprobada sobre el artefacto final |
+| «la copia del motor coincide con su fuente» | El panel y la advertencia del navegador no pueden contradecirse |
 
 Ese último baja a `node:http` a propósito: `fetch` prohíbe tocar la cabecera
 `Host`, así que probarlo con `fetch` habría dado un falso verde. Un atacante

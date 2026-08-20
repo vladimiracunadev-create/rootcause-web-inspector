@@ -4,7 +4,9 @@
 # Valida en cada push/PR a main:
 #   1. quality    → sintaxis, tests y humo del CLI en Node 20, 22 y 24
 #   2. local-only → el claim central: cero dependencias, cero red saliente
-#   3. extension  → empaqueta la extension MV3 como artefacto verificable
+#   3. page-guard → la frontera de privacidad de Browser Guard y que su motor
+#                   siga siendo UNA sola fuente (core → extension)
+#   4. extension  → empaqueta la extension MV3 como artefacto verificable
 #
 # Robustez:
 #   - Actions oficiales pinneadas a commit SHA (no a tags moviles).
@@ -53,6 +55,11 @@ jobs:
 
       - name: Tests
         run: node --test
+
+      - name: Humo — los tests de Browser Guard, aislados
+        run: |
+          node --test test/page_guard_engine.test.js
+          node --test test/page_guard_background.test.js
 
       - name: Humo — evaluar el snapshot de demostracion
         run: node server/cli.js --check
@@ -105,6 +112,34 @@ jobs:
               process.stderr.write('  arbol de dependencias vacio\n');
             });
           "
+
+  page-guard:
+    name: Browser Guard — privacidad y motor sincronizado
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+
+      - name: Node LTS
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22"
+
+      # Browser Guard es la primera capacidad que mira la estructura de las
+      # paginas. Si alguien añade un `.value`, un listener de teclado, un
+      # `innerHTML` o un destino de red, el build cae aqui.
+      - name: Frontera de privacidad de Browser Guard
+        run: node scripts/check-page-guard-privacy.mjs
+
+      # El motor vive en `core/` y la extension usa una COPIA GENERADA, porque
+      # MV3 no deja importar fuera de la raiz de la extension. Se regenera y se
+      # compara: dos motores que divergen son un panel que contradice a la
+      # advertencia del navegador.
+      - name: El motor copiado coincide con su fuente
+        run: |
+          node scripts/sync-page-guard.mjs
+          git diff --exit-code -- extension/page_guard_engine.js
 
   extension:
     name: Empaquetar extension MV3

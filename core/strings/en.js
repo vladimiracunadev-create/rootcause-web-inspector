@@ -28,6 +28,49 @@ export const UI = {
     downloads: 'Downloads',
     sitePermissions: 'Site permissions',
     storage: 'Storage',
+    pageThreats: 'Suspicious pages',
+  },
+};
+
+/**
+ * Browser Guard strings that are NOT findings: signal names, family names and
+ * the warning shown outside the attacking page.
+ */
+export const PAGE_GUARD = {
+  title: 'Possible fake browser window',
+  lookalikeTitle: 'Domain that looks like a known provider',
+  heuristicNotice:
+    'Heuristic detection: RootCause compares the page structure against known fake-window patterns. It can be wrong in both directions.',
+  actualHost: 'Real domain of the tab',
+  claimedHost: 'Domain the window claims to show',
+  recommendation:
+    'Do not type your password, one-time code or payment details into this window. If you need that service, open it yourself in a new tab and type the address by hand.',
+  levels: {
+    none: 'No warning',
+    warning: 'Warning',
+    critical: 'Critical',
+  },
+  confidence: {
+    low: 'Low',
+    medium: 'Medium',
+    high: 'High',
+  },
+  families: {
+    'chrome-mimicry': 'Mimics a browser window',
+    'identity-mismatch': 'Claims to be another domain',
+    'credential-capture': 'Asks for a credential',
+    'deceptive-hostname': 'The real domain is deceptive',
+    'window-correlation': 'Window correlation (weak signal)',
+  },
+  signals: {
+    'fake-address-bar': 'Address bar drawn inside the page',
+    'claimed-host-mismatch': 'The displayed domain is not the real one',
+    'sensitive-field-in-overlay': 'Password, OTP or payment inside that window',
+    'window-chrome-controls': 'Buttons mimicking close / minimise / maximise',
+    'centered-high-zindex-overlay': 'Centred floating window above everything',
+    'no-native-popup-observed': 'No real browser window was observed',
+    'punycode-lookalike': 'Punycode or homograph of a protected domain',
+    'typosquat-lookalike': 'Typographically close to a protected domain',
   },
 };
 
@@ -122,6 +165,20 @@ export const FINDINGS = {
       'Browser-level variables leaving more surface open than necessary — typically third-party cookies being allowed.',
     recommendation:
       'Block third-party cookies. It is the single setting that removes the most tracking with the least site breakage.',
+  },
+  'browser-in-browser-suspected': {
+    title: 'Possible fake browser window (Browser-in-the-Browser)',
+    description:
+      'A page drew something that looks like a browser window inside itself — with its own address bar and buttons — claiming a domain different from the tab. That is the Browser-in-the-Browser pattern: the fake bar cannot be dragged outside the page, and the padlock it shows means nothing. This is a heuristic detection based on page structure, not on a list of malicious sites.',
+    recommendation:
+      'Do not type a password, one-time code or payment details into that window. If you really need to sign in, open a new tab and type the provider address yourself. Check that the REAL address bar — the one at the very top — shows the right domain.',
+  },
+  'phishing-lookalike-domain': {
+    title: 'Domain imitating a known identity provider',
+    description:
+      'The real domain of the tab resembles one on the local list of protected providers: it uses Punycode, mixes alphabets, reuses someone else brand, or is one character away. It does not claim the site is malicious: it claims the name is built to be confused with another one.',
+    recommendation:
+      'Read the full address in the browser bar before typing anything. If you expected the provider site, close it and reach it through your bookmark or by typing the address. If the domain is yours or you know it, mark it as trusted in the RootCause popup.',
   },
   'surface-unavailable': {
     title: 'Partial diagnosis: some surfaces could not be read',

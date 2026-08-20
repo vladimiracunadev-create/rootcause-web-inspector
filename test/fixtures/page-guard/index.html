@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fixtures de RootCause Browser Guard</title>
+  <link rel="stylesheet" href="_fixture.css" />
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="sim-banner">
+      <h1>⚠️ SIMULACIONES LOCALES — ninguna es una página real</h1>
+      <p>Estos archivos existen para probar a mano <strong>RootCause Browser Guard</strong> en un Chromium real.
+        Reproducen patrones de ataque y también los casos legítimos que <em>no</em> deben disparar nada.</p>
+      <p><strong>Ninguno envía datos a ningún sitio. Ninguno acepta credenciales reales</strong> — todos los campos
+        de contraseña son de solo lectura. Nunca escribas aquí una contraseña de verdad.</p>
+    </div>
+
+    <h2>Cómo usarlos</h2>
+    <ol>
+      <li>Arranca el servidor de fixtures: <code>node scripts/serve-fixtures.mjs</code></li>
+      <li>Ábrelos en <code>http://fixtures.localhost:8099/</code> — <strong>no</strong> en
+        <code>127.0.0.1</code> ni en <code>localhost</code>: el content script excluye a propósito el origen del
+        panel local, así que ahí no se analizaría nada.</li>
+      <li>Activa «Protección contra páginas falsas» en el popup de RootCause.</li>
+      <li>Recorre los cinco casos y compara con el resultado esperado que declara cada uno.</li>
+    </ol>
+
+    <h2>Los casos</h2>
+    <nav class="fixtures">
+      <a href="bitb-simulado.html">🔴 <b>bitb-simulado.html</b> — Browser-in-the-Browser completo → crítico
+        esperado</a>
+      <a href="modal-legitimo.html">🟢 <b>modal-legitimo.html</b> — modal de login del mismo origen → sin
+        hallazgo</a>
+      <a href="banner-cookies.html">🟢 <b>banner-cookies.html</b> — z-index máximo → sin hallazgo</a>
+      <a href="popup-real.html">🟡 <b>popup-real.html</b> — abre una ventana real para evadir la correlación → el
+        evento se emite igual</a>
+      <a href="canvas-no-detectable.html">⚪ <b>canvas-no-detectable.html</b> — ventana falsa pintada en canvas →
+        <b>no detectable</b>, límite documentado</a>
+    </nav>
+
+    <h2>Para probar los dominios parecidos</h2>
+    <p>La detección de homógrafos y typosquatting mira el dominio <em>real</em> de la pestaña, así que no se puede
+      simular desde un archivo local: haría falta servir la página desde un dominio parecido de verdad. Esa parte se
+      cubre en <code>test/page_guard_engine.test.js</code>, que la prueba entera sin navegador — incluida la
+      decodificación de Punycode y el plegado de confusables.</p>
+
+    <div class="expect">
+      <b>Recordatorio:</b> Browser Guard es una detección <b>heurística</b>. No es detección universal de phishing.
+      Lo que detecta, lo que solo indica y lo que queda fuera de alcance está en
+      <code>docs/DETECCION_AMENAZAS.md</code>.
+    </div>
+  </div>
+</body>
+
+</html>

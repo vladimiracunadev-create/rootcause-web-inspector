@@ -4,7 +4,8 @@
 
 | Versión | Soporte |
 |---|---|
-| 0.1.x | ✅ Correcciones de seguridad |
+| 0.2.x | ✅ Correcciones de seguridad |
+| 0.1.x | ❌ (sustituida por 0.2.x) |
 | < 0.1 | ❌ |
 
 ## Reportar una vulnerabilidad
@@ -47,12 +48,56 @@ Las cuatro guardas tienen test de integración contra el servidor real en
 - **El valor de las cookies nunca se lee.** Solo `Secure`, `HttpOnly`,
   `SameSite` y la caducidad. El valor de una cookie de sesión *es* la
   credencial; recogerlo convertiría el informe forense en un botín.
-- **No lee contenido.** Ni de páginas, ni de correo, ni de `localStorage`. La
-  única inyección que hace mide bytes y cuenta claves.
+- **No lee el contenido de tu correo ni de `localStorage`.** La única inyección
+  de medición que hace cuenta bytes y claves.
+- **Sí analiza la estructura de las páginas, si tú lo activas.** Ver la sección
+  de RootCause Browser Guard, más abajo.
 - **Lectura, no intervención.** No borra cookies, no desinstala extensiones, no
   modifica configuración y no eleva privilegios.
 - **Se incluye a sí misma** en la lista de extensiones que audita, con su
   puntaje real.
+
+### RootCause Browser Guard (desde v0.2.0)
+
+Es la única capa del producto que mira **dentro** de una página, y por eso lleva
+sus propias reglas duras:
+
+- **Desactivada por defecto.** Requiere activación informada del usuario, con la
+  frontera de privacidad explicada **antes** de poder encenderla. Apagada, el
+  content script sale sin instalar un solo observador.
+- **Mundo aislado**, `document_start`, solo `http`/`https`, y con el propio
+  panel local (`127.0.0.1`, `localhost`) **excluido**.
+- **Nunca lee `.value`** de un input, textarea o elemento editable. Mira el
+  **tipo** del campo, no su contenido.
+- **Nunca lee HTML crudo, imágenes, capturas de pantalla ni el DOM completo**, y
+  **no instala listeners de teclado, pegado, `input` ni `change`**.
+- **Lectura de texto acotada**: como mucho 240 caracteres de la franja superior
+  de una ventana candidata, y exclusivamente para extraer hostnames. El texto se
+  descarta en la misma función; no se envía, no se persiste y no aparece en
+  ningún export.
+- **La página nunca declara su propia identidad.** El dominio real lo obtiene el
+  service worker de `sender.tab.url`. Confiar en el origen que una página afirma
+  sobre sí misma sería confiar en el sospechoso.
+- **Validación estricta del mensaje**: se exige `sender.tab`, se comprueba que
+  el emisor sea un content script propio, se descartan las claves desconocidas y
+  se acotan longitudes, arreglos, números y profundidad.
+- **El puntaje se recalcula** en el core desde las señales. Un emisor
+  manipulado no puede inflar ni apagar un hallazgo.
+- **La advertencia no se dibuja en el DOM de la página analizada.** Vive en el
+  badge, el popup, la página interna `warning.html` y —solo si se concede el
+  permiso opcional— una notificación del sistema.
+- **No interviene.** No bloquea formularios, no cierra pestañas y no modifica
+  páginas. *Diagnóstico primero, intervención después.*
+- **`notifications` es un permiso OPCIONAL.** Negarlo no desactiva la detección.
+
+Todo lo anterior lo comprueba
+[`scripts/check-page-guard-privacy.mjs`](scripts/check-page-guard-privacy.mjs)
+en cada push, en cada PR y en cada release. No es una promesa del documento: es
+un paso de build que tumba la construcción.
+
+```bash
+node scripts/check-page-guard-privacy.mjs
+```
 
 ### La evidencia
 
