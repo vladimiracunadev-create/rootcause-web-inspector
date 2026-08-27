@@ -103,6 +103,24 @@ export function extensionRiskScore(extension) {
 
 // ── reglas ───────────────────────────────────────────────────────────────────
 
+/**
+ * Reglas 1-3 · Cookies — lo que el navegador guarda y reenvia solo.
+ *
+ * Regla de negocio: los origenes locales (`localhost`, `127.0.0.1`, `*.local`)
+ * se excluyen antes de juzgar nada. Son el entorno de desarrollo del propio
+ * usuario y acusarlos convertiria el semaforo en ruido para cualquiera que
+ * programe.
+ *
+ * Emite `cookie-insecure` (escala a critico si la cookie sin `Secure` pertenece
+ * a un proveedor de correo), `cookie-tracker` (severidad por umbral) y
+ * `cookie-longlived`.
+ *
+ * @param {Snapshot} snapshot snapshot ya normalizado
+ * @param {object} cfg        configuracion resuelta (`resolveConfig`)
+ * @param {Finding[]} findings acumulador — SE MUTA: es el efecto secundario
+ *                             deliberado de toda regla de este archivo
+ * @returns {void} sale sin tocar nada si la superficie no estaba disponible
+ */
 function ruleCookies(snapshot, cfg, findings) {
   const surface = snapshot.cookies;
   if (!surface.available) return;
@@ -171,6 +189,19 @@ function ruleCookies(snapshot, cfg, findings) {
   }
 }
 
+/**
+ * Reglas 4-5 · Sesiones de correo vivas en este navegador.
+ *
+ * Regla de negocio: `mail-session-open` es INFORMATIVO a proposito — tener el
+ * correo abierto no es una falta, es contexto que cambia el riesgo de todo lo
+ * demas. `mail-session-insecure` en cambio es CRITICO siempre: el correo es
+ * donde llegan los enlaces de recuperacion de contraseña del resto de servicios.
+ *
+ * @param {Snapshot} snapshot
+ * @param {object} cfg
+ * @param {Finding[]} findings acumulador que se muta
+ * @returns {void}
+ */
 function ruleMailSessions(snapshot, cfg, findings) {
   const surface = snapshot.mailSessions;
   if (!surface.available) return;
@@ -210,6 +241,20 @@ function ruleMailSessions(snapshot, cfg, findings) {
   }
 }
 
+/**
+ * Reglas 6-7 · Extensiones instaladas.
+ *
+ * Mide CAPACIDAD concedida, nunca comportamiento observado: una extension con
+ * `<all_urls>` + `cookies` puede leer la sesion de tu banco aunque jamas lo
+ * haga. Las desactivadas quedan fuera (no pueden hacer nada) y el propio
+ * colector tambien, marcado con `isSelf` — decision documentada en
+ * `docs/LIMITACIONES.md`, no escondida: su fila sigue visible en el panel.
+ *
+ * @param {Snapshot} snapshot
+ * @param {object} cfg umbrales `extensionRiskWarning` / `extensionRiskCritical`
+ * @param {Finding[]} findings acumulador que se muta
+ * @returns {void}
+ */
 function ruleExtensions(snapshot, cfg, findings) {
   const surface = snapshot.extensions;
   if (!surface.available) return;
@@ -261,6 +306,19 @@ function ruleExtensions(snapshot, cfg, findings) {
   }
 }
 
+/**
+ * Reglas 8-9 · Lo que entro al equipo por el navegador.
+ *
+ * Precondicion tacita y deliberada: una descarga con `startTime` ilegible se
+ * CONSERVA en vez de descartarse. Preferir el falso positivo al silencio es la
+ * postura correcta aqui — un ejecutable sin fecha valida sigue estando en el
+ * disco.
+ *
+ * @param {Snapshot} snapshot
+ * @param {object} cfg umbrales `downloadWindowDays` / `downloadExecutableCritical`
+ * @param {Finding[]} findings acumulador que se muta
+ * @returns {void}
+ */
 function ruleDownloads(snapshot, cfg, findings) {
   const surface = snapshot.downloads;
   if (!surface.available) return;
@@ -307,6 +365,19 @@ function ruleDownloads(snapshot, cfg, findings) {
   }
 }
 
+/**
+ * Reglas 10-11 · Permisos de sitio concedidos de forma permanente.
+ *
+ * Solo se juzga lo concedido (`state === 'allow'`). Camara, microfono y
+ * ubicacion son ADVERTENCIA; las notificaciones se separan como INFORMATIVO
+ * porque son un canal legitimo de uso masivo y mezclarlas con los sensores
+ * inflaria el semaforo de casi cualquiera.
+ *
+ * @param {Snapshot} snapshot
+ * @param {object} cfg no se usa hoy; se mantiene por uniformidad de la firma
+ * @param {Finding[]} findings acumulador que se muta
+ * @returns {void}
+ */
 function ruleSitePermissions(snapshot, cfg, findings) {
   const surface = snapshot.sitePermissions;
   if (!surface.available) return;
@@ -340,6 +411,18 @@ function ruleSitePermissions(snapshot, cfg, findings) {
   }
 }
 
+/**
+ * Regla 12 · Origenes que acumulan mucho almacenamiento local.
+ *
+ * Señal ambigua por naturaleza y por eso nunca pasa de ADVERTENCIA: puede ser
+ * una aplicacion web legitima o los restos de un sitio que ya no se usa. El
+ * hallazgo aporta el dato y deja la lectura al usuario.
+ *
+ * @param {Snapshot} snapshot
+ * @param {object} cfg umbral `storageHeavyMb`
+ * @param {Finding[]} findings acumulador que se muta
+ * @returns {void}
+ */
 function ruleStorage(snapshot, cfg, findings) {
   const surface = snapshot.storage;
   if (!surface.available) return;
@@ -364,6 +447,18 @@ function ruleStorage(snapshot, cfg, findings) {
   }
 }
 
+/**
+ * Regla 13 · Variables del propio navegador que amplian la exposicion.
+ *
+ * Un `thirdPartyCookies` en `'unknown'` NO produce hallazgo: sin el permiso
+ * `privacy` el colector no puede saberlo, y afirmar algo sin poder mirarlo
+ * seria justo lo que este producto no hace.
+ *
+ * @param {Snapshot} snapshot
+ * @param {object} cfg no se usa hoy; firma uniforme con el resto de reglas
+ * @param {Finding[]} findings acumulador que se muta
+ * @returns {void}
+ */
 function ruleBrowserSurface(snapshot, cfg, findings) {
   const b = snapshot.browser ?? {};
 
@@ -440,6 +535,18 @@ function rulePageThreats(snapshot, cfg, findings) {
   }
 }
 
+/**
+ * Regla 16 · Honestidad del diagnostico: superficies que no se pudieron leer.
+ *
+ * Es la regla que impide que un verde parcial se lea como un verde completo.
+ * Severidad INFO (no ensucia el veredicto) pero el panel la usa para marcar el
+ * resumen como «diagnostico PARCIAL».
+ *
+ * @param {Snapshot} snapshot
+ * @param {object} cfg no se usa; firma uniforme
+ * @param {Finding[]} findings acumulador que se muta
+ * @returns {void}
+ */
 function ruleSurfaceAvailability(snapshot, cfg, findings) {
   // Un diagnostico parcial que se presenta como completo es peor que no
   // diagnosticar. Si una superficie no se pudo leer, se dice — y el veredicto

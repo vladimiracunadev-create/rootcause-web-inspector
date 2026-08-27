@@ -128,6 +128,20 @@ export async function trustHost(host) {
 // Se instalan SOLO mientras la proteccion esta activa. Con Browser Guard
 // apagado, la extension no observa la creacion de ventanas ni de pestañas.
 
+/**
+ * Instala o retira las escuchas de ventana y pestaña segun el ajuste.
+ *
+ * Es el interruptor real de la observacion, y por eso importa que sea
+ * simetrico: al APAGAR no basta con dejar de escuchar — se vacia ademas todo el
+ * estado en memoria (ventanas correlacionadas, avisos por pestaña, ultimo
+ * evento). Apagar la proteccion tiene que dejar a la extension como si nunca la
+ * hubieran encendido.
+ *
+ * Idempotente: llamarla dos veces con el mismo estado no duplica listeners.
+ *
+ * @param {object} [settings] ajustes ya leidos; si falta, se leen del storage
+ * @returns {Promise<void>}
+ */
 export async function syncPageGuardListeners(settings) {
   const cfg = settings ?? (await getPageGuardSettings());
 

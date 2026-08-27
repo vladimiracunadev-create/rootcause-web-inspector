@@ -115,6 +115,16 @@ async function api(path, options) {
   return res.status === 204 ? null : res.json();
 }
 
+/**
+ * Carga el estado completo del panel y repinta.
+ *
+ * Las tres llamadas son independientes salvo el historial, que se pide despues
+ * porque su limite no depende de nada. Un fallo no deja el panel a medias: se
+ * avisa con un toast y se conserva lo que ya estaba pintado — el usuario tiene
+ * que poder distinguir «no hay datos» de «se cayo el panel local».
+ *
+ * @returns {Promise<void>}
+ */
 async function load() {
   try {
     const [status, config] = await Promise.all([api('/api/status'), api('/api/config')]);
@@ -129,6 +139,14 @@ async function load() {
 
 // ── render ───────────────────────────────────────────────────────────────────
 
+/**
+ * Repinta el panel entero desde `state`. Es deliberadamente tonta: no decide
+ * nada, no filtra y no calcula veredictos — todo eso ya vino resuelto del
+ * motor. Repintar completo en vez de por partes evita el error clasico de
+ * dejar una pestaña mostrando datos de la captura anterior.
+ *
+ * @returns {void}
+ */
 function render() {
   renderVerdict();
   renderCounts();
@@ -735,6 +753,14 @@ function originOf(url) {
 
 // ── navegacion y acciones ────────────────────────────────────────────────────
 
+/**
+ * Cambia la seccion visible. El panel no usa rutas ni `history.pushState`: es
+ * una herramienta local de una sola pantalla, y una URL con estado seria una
+ * URL con evidencia dentro.
+ *
+ * @param {string} name sufijo del id de seccion (`resumen` → `#panel-resumen`)
+ * @returns {void}
+ */
 function showPanel(name) {
   state.panel = name;
   for (const btn of document.querySelectorAll('.nav-item')) {
@@ -747,6 +773,14 @@ function showPanel(name) {
   }
 }
 
+/**
+ * Conecta todos los manejadores de evento. Se llama UNA vez al arrancar, antes
+ * del primer `load()`: los listeners viven en nodos estaticos del HTML, nunca
+ * en las filas que `render()` reemplaza, asi que repintar no los pierde ni los
+ * duplica.
+ *
+ * @returns {void}
+ */
 function wire() {
   $('nav').addEventListener('click', (event) => {
     const btn = event.target.closest('.nav-item');

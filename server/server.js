@@ -101,6 +101,24 @@ export function createServer({ port = 7317, host = '127.0.0.1', demo = true } = 
 
 // ── enrutado ─────────────────────────────────────────────────────────────────
 
+/**
+ * Punto de entrada de TODA peticion. El orden de las guardas es la postura de
+ * seguridad del panel y no es intercambiable:
+ *
+ *   1. `Host` de loopback  → corta el DNS rebinding antes de mirar nada mas.
+ *   2. `OPTIONS`           → preflight, que responde su propia guarda.
+ *   3. `Origin` permitido  → solo para `/api/`; los estaticos no lo necesitan.
+ *   4. metodo              → los estaticos son solo GET/HEAD.
+ *
+ * Invertir 1 y 3 dejaria que una pagina web llegase a la API con un `Origin`
+ * falsificable. Las cuatro guardas tienen test de integracion en
+ * `test/server.test.js`.
+ *
+ * @param {import('node:http').IncomingMessage} req
+ * @param {import('node:http').ServerResponse} res
+ * @param {{state: {evaluation: object|null}, port: number}} ctx estado del servidor
+ * @returns {Promise<void>} siempre responde; nunca lanza hacia el llamador
+ */
 async function handle(req, res, ctx) {
   const url = new URL(req.url ?? '/', 'http://localhost');
   const path = decodeURIComponent(url.pathname);
@@ -132,6 +150,23 @@ async function handle(req, res, ctx) {
   return serveStatic(res, path);
 }
 
+/**
+ * Enrutador de `/api/`. Tabla plana a proposito: son ocho rutas y un `if` por
+ * ruta se lee de un vistazo — un router generico aqui seria mas codigo que
+ * rutas.
+ *
+ * Efectos secundarios por ruta: `POST /api/snapshot` MUTA `ctx.state` y ESCRIBE
+ * en el historial del disco; `PUT /api/config` escribe la configuracion y
+ * reevalua la captura en memoria; `DELETE /api/history` borra evidencia. El
+ * resto solo lee.
+ *
+ * @param {import('node:http').IncomingMessage} req
+ * @param {import('node:http').ServerResponse} res
+ * @param {{state: {evaluation: object|null}, port: number}} ctx
+ * @param {string} path pathname ya decodificado
+ * @param {URL} url URL completa, para leer `searchParams`
+ * @returns {Promise<void>} responde 404 JSON si ninguna ruta coincide
+ */
 async function handleApi(req, res, ctx, path, url) {
   const { state } = ctx;
 
