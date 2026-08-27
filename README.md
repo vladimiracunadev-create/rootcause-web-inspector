@@ -428,6 +428,43 @@ Detalle completo → [`docs/LIMITACIONES.md`](docs/LIMITACIONES.md)
 
 ---
 
+## 🗂️ Documentación del sistema
+
+Análisis completo del repositorio en 20 documentos: mapa del código, referencia
+de símbolos, explicación profunda, trazabilidad y deuda técnica. Complementa a
+`docs/` sin duplicarlo — donde un documento previo ya es la fuente canónica, se
+enlaza en vez de copiarse.
+
+- [Índice general de documentación](docs/system-documentation/README.md)
+- [Descripción general](docs/system-documentation/01-system-overview.md) — incluye *«el sistema explicado para una persona no técnica»*
+- [Instalación y ejecución](docs/system-documentation/02-installation-and-execution.md)
+- [Arquitectura](docs/system-documentation/03-architecture.md) — 8 diagramas Mermaid
+- [Mapa del código](docs/system-documentation/04-code-map.md)
+- [Referencia técnica](docs/system-documentation/05-technical-reference.md)
+- [Explicación profunda del código](docs/system-documentation/06-deep-code-explanation.md)
+- [Persistencia y diccionario de datos](docs/system-documentation/07-database.md)
+- [Flujo de datos](docs/system-documentation/08-data-flow.md)
+- [APIs e integraciones](docs/system-documentation/09-apis-and-integrations.md)
+- [Configuración](docs/system-documentation/10-configuration.md)
+- [Seguridad](docs/system-documentation/11-security.md)
+- [Pruebas y calidad](docs/system-documentation/12-testing-and-quality.md)
+- [Despliegue y operación](docs/system-documentation/13-deployment-and-operations.md)
+- [Solución de problemas](docs/system-documentation/14-troubleshooting.md)
+- [Riesgos y deuda técnica](docs/system-documentation/15-risks-and-technical-debt.md)
+- [Glosario](docs/system-documentation/16-glossary.md)
+- [Resumen ejecutivo](docs/system-documentation/17-executive-summary.md)
+- [Guía para nuevos desarrolladores](docs/system-documentation/18-new-developer-guide.md)
+- [Matriz de trazabilidad](docs/system-documentation/19-traceability-matrix.md)
+- [Documentos en PDF](docs/system-documentation/pdf/)
+
+Los PDF se generan desde el Markdown, que es la fuente:
+
+```bash
+node scripts/docs-to-pdf.mjs
+```
+
+---
+
 ## 👥 Familia RootCause
 
 | Edición | Superficie | Stack |

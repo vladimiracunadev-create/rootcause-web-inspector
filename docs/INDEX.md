@@ -35,6 +35,24 @@
 | [`LICENCIA_Y_DECISION.md`](LICENCIA_Y_DECISION.md) | Por qué Apache 2.0 y qué implica para forks y redistribución |
 | [`RECLUTADORES.md`](RECLUTADORES.md) | Para reclutadores: qué capacidades demuestra este repositorio |
 
+## Análisis del sistema
+
+Capa de análisis del repositorio, en 20 documentos, dentro de
+[`system-documentation/`](system-documentation/README.md). No duplica los
+documentos de arriba: donde uno de ellos ya es la fuente canónica de un tema, lo
+enlaza.
+
+| Documento | Contenido |
+|---|---|
+| [`system-documentation/README.md`](system-documentation/README.md) | Portada, índice, convenciones y pendientes de validar |
+| [`04-code-map.md`](system-documentation/04-code-map.md) | Inventario de cada archivo, símbolo y su estado aparente |
+| [`05-technical-reference.md`](system-documentation/05-technical-reference.md) | Catálogo de funciones, constantes, endpoints y códigos de error |
+| [`06-deep-code-explanation.md`](system-documentation/06-deep-code-explanation.md) | Cómo funciona el código por dentro, bloque a bloque |
+| [`07-database.md`](system-documentation/07-database.md) | Persistencia real y diccionario de datos |
+| [`15-risks-and-technical-debt.md`](system-documentation/15-risks-and-technical-debt.md) | 20 hallazgos clasificados por severidad y prioridad |
+| [`19-traceability-matrix.md`](system-documentation/19-traceability-matrix.md) | De la funcionalidad a la prueba, y de la promesa a lo que la sostiene |
+| [`pdf/`](system-documentation/pdf/) | Los 20 documentos en PDF |
+
 Documentos raíz:
 
 - [`../README.md`](../README.md) — visión general del producto
