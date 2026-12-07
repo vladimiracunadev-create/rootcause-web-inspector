@@ -471,6 +471,7 @@ node scripts/docs-to-pdf.mjs
 |---|---|---|
 | [🖥 Windows Inspector](https://github.com/vladimiracunadev-create/rootcause-windows-inspector) | El sistema operativo | Rust |
 | [📱 Mobile Inspector](https://github.com/vladimiracunadev-create/rootcause-mobile-inspector) | Android e iOS | Flutter |
+| 🐧 [Linux Inspector](https://github.com/vladimiracunadev-create/rootcause-linux-inspector) *(alfa)* | La estación Linux | Python + Tk, cero deps |
 | 🌐 **Web Inspector** | El navegador | Node + JS, cero deps |
 
 **El navegador ve qué entró; el inspector de Windows ve qué pasó después.**
